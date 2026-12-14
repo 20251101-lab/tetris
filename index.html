@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TETR.IO SOLO — Modern Guideline Tetris</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0b0f;
+            --bg-panel: #13131a;
+            --border-color: #252533;
+            --accent: #7c4dff;
+            --text-primary: #f1f5f9;
+            --text-secondary: #8b94a8;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Subtle background grid pattern like TETR.IO */
+        .bg-tetrio-grid {
+            background-image: 
+                radial-gradient(circle at 50% 35%, rgba(124, 77, 255, 0.08) 0%, transparent 60%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 32px 32px, 32px 32px;
+        }
+
+        /* Board Container with Physics/Impact Shake */
+        #board-wrapper {
+            transition: transform 0.05s cubic-bezier(0.2, 0.8, 0.2, 1);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.85), 0 0 1px 1px rgba(255, 255, 255, 0.12);
+        }
+
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #232332;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #a78bfa;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(167, 139, 250, 0.6);
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #c4b5fd;
+        }
+
+        /* Floating Combat Callout Animation */
+        @keyframes calloutPop {
+            0% { opacity: 0; transform: translateY(8px) scale(0.9); }
+            15% { opacity: 1; transform: translateY(0) scale(1.04); }
+            80% { opacity: 1; transform: translateY(-4px) scale(1); }
+            100% { opacity: 0; transform: translateY(-12px) scale(0.96); }
+        }
+        .callout-anim {
+            animation: calloutPop 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Custom Scrollbar for Modals */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #13131a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2e2e42;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-tetrio-grid items-center justify-between">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full max-w-6xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/5 bg-[#0e0e14]/80 backdrop-blur-md z-20">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center font-black text-white shadow-lg shadow-violet-600/30 text-sm tracking-tighter">
+                T.IO
+            </div>
+            <div>
+                <h1 class="text-sm sm:text-base font-extrabold tracking-wider text-white flex items-center gap-2">
+                    TETR.IO <span class="text-xs font-semibold px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30">SOLO</span>
+                </h1>
+            </div>
+        </div>
+
+        <!-- Mode Selector Tabs -->
+        <nav class="flex items-center bg-[#161620] p-1 rounded-xl border border-white/5" id="mode-tabs">
+            <button data-mode="40L" class="mode-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-violet-600 text-white shadow-md shadow-violet-600/25">
+                40 LINES
+            </button>
+            <button data-mode="BLITZ" class="mode-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all">
+                BLITZ
+            </button>
+            <button data-mode="ZEN" class="mode-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all">
+                ZEN
+            </button>
+        </nav>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2">
+            <button id="btn-sound" title="효과음 켜기/끄기" class="p-2 rounded-xl bg-[#161620] hover:bg-[#1f1f2e] border border-white/5 text-slate-300 transition-colors">
+                <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <svg id="icon-sound-off" class="w-5 h-5 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                </svg>
+            </button>
+            <button id="btn-settings" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#161620] hover:bg-[#1f1f2e] border border-white/5 text-xs sm:text-sm font-bold text-slate-200 transition-colors">
+                <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span>핸들링 설정</span>
+            </button>
+            <button id="btn-pause" title="일시정지 (ESC / P)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-xs sm:text-sm font-bold text-amber-300 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span class="hidden sm:inline">일시정지 (ESC)</span>
+            </button>
+            <button id="btn-restart" title="빠른 재시작 (R)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs sm:text-sm font-bold text-rose-300 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                <span class="hidden sm:inline">재시작 (R)</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Game Arena -->
+    <main class="flex-1 w-full max-w-5xl px-2 sm:px-6 py-3 sm:py-5 flex flex-col items-center justify-center">
+        <div class="flex items-stretch justify-center gap-3 sm:gap-5 w-full">
+            
+            <!-- LEFT COLUMN: HOLD + STATS + CALLOUTS -->
+            <div class="w-24 sm:w-44 flex flex-col justify-between">
+                <!-- HOLD Box -->
+                <div class="bg-[#13131a]/90 border border-white/10 rounded-xl overflow-hidden shadow-lg">
+                    <div class="bg-[#1b1b26] px-3 py-1.5 border-b border-white/5 flex items-center justify-between">
+                        <span class="text-[11px] sm:text-xs font-extrabold tracking-widest text-slate-300">HOLD</span>
+                        <span class="text-[10px] font-mono-num text-slate-500 hidden sm:inline">[C / SHIFT]</span>
+                    </div>
+                    <div class="p-2 sm:p-3 flex items-center justify-center h-20 sm:h-24">
+                        <canvas id="hold-canvas" width="120" height="72" class="max-w-full max-h-full"></canvas>
+                    </div>
+                </div>
+
+                <!-- Combat Callout Zone (T-SPIN, QUAD, B2B, COMBO) -->
+                <div id="callout-container" class="my-2 min-h-[95px] sm:min-h-[120px] flex flex-col items-end justify-center text-right pr-1 pointer-events-none">
+                    <!-- Dynamic callout badges injected here -->
+                </div>
+
+                <!-- Live Telemetry Stats -->
+                <div class="bg-[#13131a]/90 border border-white/10 rounded-xl p-2.5 sm:p-3.5 flex flex-col gap-2.5 sm:gap-3 shadow-lg">
+                    <!-- Mode Specific Primary Metric -->
+                    <div>
+                        <div id="stat-primary-label" class="text-[10px] sm:text-xs font-bold tracking-wider text-violet-400 uppercase">남은 라인</div>
+                        <div id="stat-primary-value" class="text-xl sm:text-3xl font-black font-mono-num text-white leading-tight">40</div>
+                    </div>
+
+                    <div class="h-px bg-white/5"></div>
+
+                    <!-- Time -->
+                    <div>
+                        <div id="stat-time-label" class="text-[10px] sm:text-xs font-bold tracking-wider text-slate-400 uppercase">TIME</div>
+                        <div id="stat-time" class="text-base sm:text-xl font-extrabold font-mono-num text-slate-100">0:00.00</div>
+                    </div>
+
+                    <!-- PPS & Pieces -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <div class="text-[10px] font-bold tracking-wider text-slate-400">PPS</div>
+                            <div id="stat-pps" class="text-sm sm:text-base font-bold font-mono-num text-cyan-400">0.00</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] font-bold tracking-wider text-slate-400">PIECES</div>
+                            <div id="stat-pieces" class="text-sm sm:text-base font-bold font-mono-num text-slate-200">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Score & Level (Shown especially in Blitz/Zen) -->
+                    <div id="stat-score-block">
+                        <div class="text-[10px] font-bold tracking-wider text-slate-400">SCORE</div>
+                        <div id="stat-score" class="text-sm sm:text-base font-bold font-mono-num text-amber-300">0</div>
+                    </div>
+
+                    <!-- Best Record -->
+                    <div class="pt-1 border-t border-white/5">
+                        <div class="text-[10px] font-bold tracking-wider text-slate-500">PERSONAL BEST</div>
+                        <div id="stat-best" class="text-xs sm:text-sm font-bold font-mono-num text-emerald-400">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENTER COLUMN: MAIN PLAYFIELD -->
+            <div class="relative flex flex-col items-center">
+                <!-- Top Buffer / Danger Warning Bar -->
+                <div id="board-wrapper" class="relative rounded-xl overflow-hidden bg-[#0a0a0e] border-2 border-white/15">
+                    <canvas id="board-canvas"></canvas>
+
+                    <!-- Countdown Overlay (3, 2, 1, GO!) -->
+                    <div id="countdown-overlay" class="hidden absolute inset-0 bg-[#0a0a0e]/70 backdrop-blur-[2px] flex flex-col items-center justify-center z-10 pointer-events-none">
+                        <div id="countdown-text" class="text-6xl sm:text-7xl font-black tracking-tighter text-white drop-shadow-[0_0_25px_rgba(124,77,255,0.9)]">3</div>
+                        <div id="countdown-sub" class="text-xs font-bold tracking-widest text-violet-300 mt-2 uppercase">GET READY</div>
+                    </div>
+
+                    <!-- Pause Overlay (Hides active board pieces to prevent pause-buffering) -->
+                    <div id="pause-overlay" class="hidden absolute inset-0 bg-[#09090e]/95 backdrop-blur-xl flex flex-col items-center justify-center p-5 text-center z-20">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-3 shadow-lg shadow-amber-500/10">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black tracking-wider text-white mb-1">PAUSED</h2>
+                        <p class="text-xs text-slate-400 mb-5">일시정지 상태 (보드 가림 활성화)</p>
+
+                        <div class="w-full max-w-[220px] flex flex-col gap-2.5">
+                            <button id="btn-resume" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-extrabold text-xs sm:text-sm tracking-wide shadow-lg shadow-violet-600/30 transition-all active:scale-95">
+                                계속하기 (ESC / P)
+                            </button>
+                            <button id="btn-pause-restart" class="w-full py-2.5 rounded-xl bg-[#191924] hover:bg-[#232333] border border-white/10 text-slate-200 font-bold text-xs sm:text-sm transition-colors">
+                                다시 시작 (R)
+                            </button>
+                            <button id="btn-pause-settings" class="w-full py-2.5 rounded-xl bg-[#191924] hover:bg-[#232333] border border-white/10 text-violet-300 font-bold text-xs sm:text-sm transition-colors">
+                                핸들링 설정
+                            </button>
+                            <button id="btn-pause-menu" class="w-full py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 font-bold text-xs sm:text-sm transition-colors">
+                                메인 메뉴로
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mode Select / Main Menu Overlay -->
+                    <div id="menu-overlay" class="hidden absolute inset-0 bg-[#0a0a10]/94 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center z-20">
+                        <div class="text-[11px] font-extrabold tracking-widest text-violet-400 uppercase mb-1">SELECT SOLO MODE</div>
+                        <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white mb-4">TETR.IO SOLO</h2>
+                        <div class="w-full max-w-[230px] flex flex-col gap-2.5">
+                            <button data-select-mode="40L" class="menu-mode-btn w-full p-3 rounded-xl bg-[#161622] hover:bg-violet-600/25 border border-white/10 hover:border-violet-500/50 text-left transition-all group">
+                                <div class="text-sm font-black text-white group-hover:text-violet-300">40 LINES</div>
+                                <div class="text-[11px] text-slate-400">40줄 최단 시간 스프린트</div>
+                            </button>
+                            <button data-select-mode="BLITZ" class="menu-mode-btn w-full p-3 rounded-xl bg-[#161622] hover:bg-amber-500/20 border border-white/10 hover:border-amber-500/50 text-left transition-all group">
+                                <div class="text-sm font-black text-white group-hover:text-amber-300">BLITZ</div>
+                                <div class="text-[11px] text-slate-400">2분 제한 시간 최고 점수 도전</div>
+                            </button>
+                            <button data-select-mode="ZEN" class="menu-mode-btn w-full p-3 rounded-xl bg-[#161622] hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-500/50 text-left transition-all group">
+                                <div class="text-sm font-black text-white group-hover:text-emerald-300">ZEN</div>
+                                <div class="text-[11px] text-slate-400">게임 오버 없는 무한 연습 모드</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Zen Mode Level Control Overlay Pill (Bottom inside or subtle) -->
+                    <div id="zen-controls" class="hidden absolute top-2 left-2 right-2 flex items-center justify-between bg-[#13131a]/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/10 text-[11px] z-10">
+                        <span class="font-bold text-violet-300">ZEN MODE</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-slate-400">중력 Lv:</span>
+                            <button id="zen-lv-down" class="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold text-white">-</button>
+                            <span id="zen-lv-val" class="font-mono-num font-bold text-white w-4 text-center">1</span>
+                            <button id="zen-lv-up" class="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold text-white">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Result Summary Overlay -->
+                    <div id="result-overlay" class="hidden absolute inset-0 bg-[#0b0b10]/92 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 text-center z-20">
+                        <div id="result-badge" class="hidden mb-2 px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[11px] font-extrabold tracking-widest uppercase">
+                            ★ NEW PERSONAL BEST ★
+                        </div>
+                        <h2 id="result-title" class="text-2xl sm:text-3xl font-black tracking-tight text-white mb-1">40 LINES CLEAR!</h2>
+                        <p id="result-subtitle" class="text-xs text-slate-400 mb-4">스프린트 완주 기록</p>
+
+                        <div class="w-full bg-[#15151f] border border-white/10 rounded-xl p-3 sm:p-4 mb-4 space-y-2.5">
+                            <div class="flex justify-between items-baseline border-b border-white/5 pb-2">
+                                <span id="res-main-label" class="text-xs font-bold text-slate-400">FINAL TIME</span>
+                                <span id="res-main-val" class="text-2xl font-black font-mono-num text-violet-400">0:42.15</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-y-2 gap-x-3 text-left text-xs">
+                                <div>
+                                    <span class="text-slate-500 block text-[10px] font-bold">PPS (초당 블록)</span>
+                                    <span id="res-pps" class="font-mono-num font-bold text-cyan-400 text-sm">1.85</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block text-[10px] font-bold">PIECES / LINES</span>
+                                    <span id="res-pieces-lines" class="font-mono-num font-bold text-slate-200 text-sm">102 / 40</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block text-[10px] font-bold">MAX COMBO</span>
+                                    <span id="res-combo" class="font-mono-num font-bold text-amber-300 text-sm">4</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block text-[10px] font-bold">QUADS / T-SPINS</span>
+                                    <span id="res-specials" class="font-mono-num font-bold text-fuchsia-400 text-sm">6 / 2</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="btn-play-again" class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-violet-600/30 transition-all active:scale-95">
+                            다시 시작 (R)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: NEXT (5) + CONTROLS GUIDE -->
+            <div class="w-24 sm:w-44 flex flex-col justify-between">
+                <!-- NEXT 5 Queue -->
+                <div class="bg-[#13131a]/90 border border-white/10 rounded-xl overflow-hidden shadow-lg">
+                    <div class="bg-[#1b1b26] px-3 py-1.5 border-b border-white/5 flex items-center justify-between">
+                        <span class="text-[11px] sm:text-xs font-extrabold tracking-widest text-slate-300">NEXT</span>
+                        <span class="text-[10px] font-mono-num text-violet-400 font-bold">5</span>
+                    </div>
+                    <div class="p-1.5 sm:p-2.5 flex items-center justify-center">
+                        <canvas id="next-canvas" width="120" height="330" class="max-w-full h-auto"></canvas>
+                    </div>
+                </div>
+
+                <!-- Compact Keybind Reference (Desktop) -->
+                <div class="hidden sm:flex flex-col gap-1.5 bg-[#13131a]/90 border border-white/10 rounded-xl p-3 text-[11px] text-slate-400 shadow-lg mt-3">
+                    <div class="text-[10px] font-extrabold tracking-wider text-slate-300 mb-0.5">CONTROLS</div>
+                    <div class="flex justify-between"><span>이동</span><span class="font-mono-num text-slate-200">← / →</span></div>
+                    <div class="flex justify-between"><span>소프트 드롭</span><span class="font-mono-num text-slate-200">↓</span></div>
+                    <div class="flex justify-between"><span>하드 드롭</span><span class="font-mono-num text-slate-200">SPACE</span></div>
+                    <div class="flex justify-between"><span>시계 회전</span><span class="font-mono-num text-slate-200">↑ / X</span></div>
+                    <div class="flex justify-between"><span>반시계 회전</span><span class="font-mono-num text-slate-200">Z / CTRL</span></div>
+                    <div class="flex justify-between"><span>180° 회전</span><span class="font-mono-num text-slate-200">A</span></div>
+                    <div class="flex justify-between"><span>홀드</span><span class="font-mono-num text-slate-200">C / SHIFT</span></div>
+                    <div class="flex justify-between"><span>일시정지</span><span class="font-mono-num text-amber-300">ESC / P</span></div>
+                    <div class="flex justify-between"><span>재시작</span><span class="font-mono-num text-slate-200">R</span></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Mobile Touch Controls (Visible only on small touch devices) -->
+        <div class="sm:hidden w-full max-w-md mt-3 grid grid-cols-5 gap-1.5 px-1">
+            <button data-touch="left" class="touch-btn py-3.5 rounded-xl bg-[#191924] active:bg-violet-600 border border-white/10 font-bold text-base">◀</button>
+            <button data-touch="down" class="touch-btn py-3.5 rounded-xl bg-[#191924] active:bg-violet-600 border border-white/10 font-bold text-base">▼</button>
+            <button data-touch="right" class="touch-btn py-3.5 rounded-xl bg-[#191924] active:bg-violet-600 border border-white/10 font-bold text-base">▶</button>
+            <button data-touch="ccw" class="touch-btn py-3.5 rounded-xl bg-[#191924] active:bg-violet-600 border border-white/10 font-bold text-xs">↺ Z</button>
+            <button data-touch="cw" class="touch-btn py-3.5 rounded-xl bg-[#191924] active:bg-violet-600 border border-white/10 font-bold text-xs">↻ X</button>
+            <button data-touch="hold" class="touch-btn col-span-2 py-3 rounded-xl bg-[#191924] active:bg-amber-600 border border-white/10 font-bold text-xs">HOLD (C)</button>
+            <button data-touch="harddrop" class="touch-btn col-span-3 py-3 rounded-xl bg-violet-600/80 active:bg-violet-500 border border-violet-400/30 font-extrabold text-xs tracking-wider">HARD DROP</button>
+        </div>
+    </main>
+
+    <!-- Handling Settings Modal -->
+    <div id="settings-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-[#15151f] border border-white/15 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 bg-[#1c1c28] border-b border-white/10 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold text-white">HANDLING & TUNING</h3>
+                    <p class="text-xs text-slate-400">테트리오(TETR.IO) 스타일 조작감 세부 설정</p>
+                </div>
+                <button id="btn-close-settings" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-5">
+                <!-- DAS -->
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="text-xs font-extrabold text-slate-200">DAS (Delayed Auto Shift)</label>
+                        <span id="val-das" class="text-xs font-mono-num font-bold text-violet-400 bg-violet-500/15 px-2 py-0.5 rounded">133 ms (8.0F)</span>
+                    </div>
+                    <input type="range" id="input-das" min="17" max="300" step="1" value="133" class="w-full">
+                    <p class="text-[11px] text-slate-400 mt-1">방향키를 누른 후 연속 이동이 시작되기까지의 지연 시간입니다.</p>
+                </div>
+
+                <!-- ARR -->
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="text-xs font-extrabold text-slate-200">ARR (Auto Repeat Rate)</label>
+                        <span id="val-arr" class="text-xs font-mono-num font-bold text-cyan-400 bg-cyan-500/15 px-2 py-0.5 rounded">10 ms (0.6F)</span>
+                    </div>
+                    <input type="range" id="input-arr" min="0" max="80" step="1" value="10" class="w-full">
+                    <p class="text-[11px] text-slate-400 mt-1">연속 이동 시 블록이 한 칸씩 이동하는 간격입니다. (0ms = 즉시 벽으로 이동)</p>
+                </div>
+
+                <!-- SDF -->
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="text-xs font-extrabold text-slate-200">SDF (Soft Drop Factor)</label>
+                        <span id="val-sdf" class="text-xs font-mono-num font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded">20x</span>
+                    </div>
+                    <input type="range" id="input-sdf" min="5" max="41" step="1" value="20" class="w-full">
+                    <p class="text-[11px] text-slate-400 mt-1">아래 방향키를 누를 때의 낙하 배속입니다. (최대치 41 = ∞ 즉시 바닥으로 낙하)</p>
+                </div>
+
+                <!-- Presets -->
+                <div class="pt-2 border-t border-white/10">
+                    <div class="text-[11px] font-bold text-slate-400 mb-2">빠른 프리셋 적용</div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button data-preset="default" class="preset-btn py-2 px-2 rounded-lg bg-[#20202e] hover:bg-[#2a2a3d] border border-white/10 text-xs font-bold text-slate-200">표준 (기본)</button>
+                        <button data-preset="fast" class="preset-btn py-2 px-2 rounded-lg bg-[#20202e] hover:bg-[#2a2a3d] border border-white/10 text-xs font-bold text-violet-300">고속 (중수)</button>
+                        <button data-preset="pro" class="preset-btn py-2 px-2 rounded-lg bg-[#20202e] hover:bg-[#2a2a3d] border border-white/10 text-xs font-bold text-cyan-300">초고속 (0 ARR)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-[#1c1c28] border-t border-white/10 flex justify-end">
+                <button id="btn-save-settings" class="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-extrabold tracking-wide transition-colors">
+                    확인 및 닫기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * TETR.IO SOLO EDITION - ENGINE & ARCHITECTURE
+         * ============================================================================
+         * 1. SoundFX: Web Audio API procedural synthesizer (zero external assets)
+         * 2. SRS Data: Standard Guideline Tetromino shapes & wall kick tables (JLSTZ & I)
+         * 3. Handling & Input: Frame-accurate DAS/ARR/SDF processing in rAF loop
+         * 4. Game Modes: 40 LINES (Sprint), BLITZ (2-min score attack), ZEN (Endless)
+         * 5. Canvas Renderer: Crisp DPR-aware rendering with ghost piece, lock flash,
+         *    and subtle kinetic shake.
+         */
+
+        // --- 1. WEB AUDIO SYNTHESIZER ---
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = localStorage.getItem('tetrio_solo_muted') === 'true';
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                localStorage.setItem('tetrio_solo_muted', this.muted);
+                return this.muted;
+            }
+
+            playTone(freq, type, duration, vol = 0.12, slideTo = null) {
+                if (this.muted) return;
+                this.init();
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    if (slideTo) {
+                        osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+                    }
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration);
+                } catch (e) {}
+            }
+
+            move() { this.playTone(260, 'triangle', 0.04, 0.07); }
+            softDrop() { this.playTone(190, 'sine', 0.03, 0.05); }
+            rotate(isTSpin = false) {
+                if (isTSpin) {
+                    this.playTone(580, 'sawtooth', 0.12, 0.12, 880);
+                } else {
+                    this.playTone(420, 'triangle', 0.06, 0.09, 540);
+                }
+            }
+            hold() { this.playTone(330, 'sine', 0.08, 0.1, 495); }
+            hardDrop() {
+                this.playTone(150, 'triangle', 0.09, 0.18, 45);
+                this.playTone(300, 'sine', 0.05, 0.08, 90);
+            }
+            lock() { this.playTone(130, 'sine', 0.06, 0.08, 70); }
+            clear(lines, combo, isB2B, isTSpin) {
+                const baseFreqs = [0, 523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                const comboBoost = Math.min(combo * 35, 420);
+                const freq = (baseFreqs[lines] || 523.25) + comboBoost;
+                this.playTone(freq, isTSpin || lines === 4 ? 'sawtooth' : 'triangle', 0.24, 0.14, freq * 1.15);
+                if (isB2B || lines === 4) {
+                    setTimeout(() => this.playTone(freq * 1.25, 'sine', 0.28, 0.12), 55);
+                }
+            }
+            countdown(go = false) {
+                this.playTone(go ? 880 : 440, 'triangle', go ? 0.22 : 0.1, 0.12);
+            }
+            finish() {
+                [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
+                    setTimeout(() => this.playTone(f, 'triangle', 0.25, 0.13), idx * 75);
+                });
+            }
+            gameOver() {
+                [340, 290, 240, 180].forEach((f, idx) => {
+                    setTimeout(() => this.playTone(f, 'sawtooth', 0.22, 0.11), idx * 110);
+                });
+            }
+        }
+
+        const sfx = new SoundEngine();
+
+        // --- 2. GUIDELINE TETROMINO DEFINITIONS & SRS KICK TABLES ---
+        const COLS = 10;
+        const VISIBLE_ROWS = 20;
+        const BUFFER_ROWS = 20;
+        const TOTAL_ROWS = VISIBLE_ROWS + BUFFER_ROWS; // 40 rows total (0..19 hidden buffer, 20..39 visible)
+
+        const PIECE_COLORS = {
+            I: { fill: '#00d2ff', light: '#7ce8ff', dark: '#008cb3' },
+            J: { fill: '#3b66ff', light: '#85a1ff', dark: '#1e3db3' },
+            L: { fill: '#ff8800', light: '#ffba66', dark: '#b35f00' },
+            O: { fill: '#ffd500', light: '#ffe866', dark: '#b39500' },
+            S: { fill: '#22dd55', light: '#7af09a', dark: '#149938' },
+            T: { fill: '#b833ff', light: '#da8aff', dark: '#7d1ab3' },
+            Z: { fill: '#ff2e4c', light: '#ff8093', dark: '#b3172e' }
+        };
+
+        // Rotation states: 0 = Spawn, 1 = R (CW), 2 = 180, 3 = L (CCW)
+        const SHAPES = {
+            I: [
+                [[0,1],[1,1],[2,1],[3,1]],
+                [[2,0],[2,1],[2,2],[2,3]],
+                [[0,2],[1,2],[2,2],[3,2]],
+                [[1,0],[1,1],[1,2],[1,3]]
+            ],
+            J: [
+                [[0,0],[0,1],[1,1],[2,1]],
+                [[1,0],[2,0],[1,1],[1,2]],
+                [[0,1],[1,1],[2,1],[2,2]],
+                [[1,0],[1,1],[0,2],[1,2]]
+            ],
+            L: [
+                [[2,0],[0,1],[1,1],[2,1]],
+                [[1,0],[1,1],[1,2],[2,2]],
+                [[0,1],[1,1],[2,1],[0,2]],
+                [[0,0],[1,0],[1,1],[1,2]]
+            ],
+            O: [
+                [[1,0],[2,0],[1,1],[2,1]],
+                [[1,0],[2,0],[1,1],[2,1]],
+                [[1,0],[2,0],[1,1],[2,1]],
+                [[1,0],[2,0],[1,1],[2,1]]
+            ],
+            S: [
+                [[1,0],[2,0],[0,1],[1,1]],
+                [[1,0],[1,1],[2,1],[2,2]],
+                [[1,1],[2,1],[0,2],[1,2]],
+                [[0,0],[0,1],[1,1],[1,2]]
+            ],
+            T: [
+                [[1,0],[0,1],[1,1],[2,1]],
+                [[1,0],[1,1],[2,1],[1,2]],
+                [[0,1],[1,1],[2,1],[1,2]],
+                [[1,0],[0,1],[1,1],[1,2]]
+            ],
+            Z: [
+                [[0,0],[1,0],[1,1],[2,1]],
+                [[2,0],[1,1],[2,1],[1,2]],
+                [[0,1],[1,1],[1,2],[2,2]],
+                [[1,0],[0,1],[1,1],[0,2]]
+            ]
+        };
+
+        // SRS Wall Kick Offsets (x right+, y down+ in screen space -> Note: Guideline y+ is up, so y is inverted here!)
+        const KICKS_JLSTZ = {
+            '0->1': [[0,0], [-1,0], [-1,-1], [0,2], [-1,2]],
+            '1->0': [[0,0], [1,0], [1,1], [0,-2], [1,-2]],
+            '1->2': [[0,0], [1,0], [1,1], [0,-2], [1,-2]],
+            '2->1': [[0,0], [-1,0], [-1,-1], [0,2], [-1,2]],
+            '2->3': [[0,0], [1,0], [1,-1], [0,2], [1,2]],
+            '3->2': [[0,0], [-1,0], [-1,1], [0,-2], [-1,-2]],
+            '3->0': [[0,0], [-1,0], [-1,1], [0,-2], [-1,-2]],
+            '0->3': [[0,0], [1,0], [1,-1], [0,2], [1,2]],
+            // 180 kicks
+            '0->2': [[0,0], [0,-1], [1,-1], [-1,-1], [1,0], [-1,0]],
+            '2->0': [[0,0], [0,1], [-1,1], [1,1], [-1,0], [1,0]],
+            '1->3': [[0,0], [1,0], [1,-2], [1,-1], [0,-2], [0,-1]],
+            '3->1': [[0,0], [-1,0], [-1,-2], [-1,-1], [0,-2], [0,-1]]
+        };
+
+        const KICKS_I = {
+            '0->1': [[0,0], [-2,0], [1,0], [-2,1], [1,-2]],
+            '1->0': [[0,0], [2,0], [-1,0], [2,-1], [-1,2]],
+            '1->2': [[0,0], [-1,0], [2,0], [-1,-2], [2,1]],
+            '2->1': [[0,0], [1,0], [-2,0], [1,2], [-2,-1]],
+            '2->3': [[0,0], [2,0], [-1,0], [2,-1], [-1,2]],
+            '3->2': [[0,0], [-2,0], [1,0], [-2,1], [1,-2]],
+            '3->0': [[0,0], [1,0], [-2,0], [1,2], [-2,-1]],
+            '0->3': [[0,0], [-1,0], [2,0], [-1,-2], [2,1]],
+            // 180 kicks
+            '0->2': [[0,0], [0,-1]],
+            '2->0': [[0,0], [0,1]],
+            '1->3': [[0,0], [1,0]],
+            '3->1': [[0,0], [-1,0]]
+        };
+
+        // --- 3. GAME STATE & HANDLING CONFIG ---
+        const DEFAULT_HANDLING = {
+            das: 133, // ms
+            arr: 10,  // ms
+            sdf: 20   // multiplier (41 = Infinity)
+        };
+
+        let handling = JSON.parse(localStorage.getItem('tetrio_solo_handling')) || { ...DEFAULT_HANDLING };
+
+        const state = {
+            mode: '40L', // '40L' | 'BLITZ' | 'ZEN'
+            status: 'COUNTDOWN', // 'MENU' | 'COUNTDOWN' | 'PLAYING' | 'PAUSED' | 'FINISHED' | 'GAMEOVER'
+            countdownTimer: 1.8, // seconds
+            lastCountdownSec: 4,
+            isResumeCountdown: false,
+
+            board: [],
+            bag: [],
+            nextQueue: [],
+            holdPiece: null,
+            canHold: true,
+
+            active: null, // { type, x, y, rot }
+            lastMoveWasRotation: false,
+            lastKickIndex: 0,
+
+            // Lock delay
+            lockTimer: 0,
+            lockResets: 0,
+            lowestY: 0,
+
+            // Gravity accumulator
+            gravityAcc: 0,
+
+            // Metrics & Scoring
+            elapsedMs: 0,
+            blitzDurationMs: 120000, // 2 minutes
+            linesCleared: 0,
+            piecesPlaced: 0,
+            score: 0,
+            level: 1,
+            zenLevel: 1,
+            combo: -1,
+            maxCombo: 0,
+            b2b: false,
+            quadCount: 0,
+            tSpinCount: 0,
+
+            // Visual effects
+            lineClearFlash: [], // { y, timer }
+            particles: [],
+            shakeX: 0,
+            shakeY: 0
+        };
+
+        // Input state for frame-accurate DAS/ARR/SDF
+        const input = {
+            left: false,
+            right: false,
+            down: false,
+            dir: 0, // -1 left, 1 right, 0 none
+            dasTimer: 0,
+            arrTimer: 0,
+            dasCharged: false
+        };
+
+        // --- 4. DOM ELEMENTS ---
+        const boardCanvas = document.getElementById('board-canvas');
+        const boardCtx = boardCanvas.getContext('2d');
+        const boardWrapper = document.getElementById('board-wrapper');
+
+        const holdCanvas = document.getElementById('hold-canvas');
+        const holdCtx = holdCanvas.getContext('2d');
+
+        const nextCanvas = document.getElementById('next-canvas');
+        const nextCtx = nextCanvas.getContext('2d');
+
+        let cellSize = 30;
+
+        function resizeCanvases() {
+            // Calculate optimal cell size based on viewport height & width
+            const availH = window.innerHeight - 155;
+            const availW = window.innerWidth - 230;
+            const targetCell = Math.floor(Math.min(availH / VISIBLE_ROWS, Math.max(availW / COLS, 18)));
+            cellSize = Math.max(18, Math.min(34, targetCell));
+
+            const dpr = window.devicePixelRatio || 1;
+            const w = COLS * cellSize;
+            const h = VISIBLE_ROWS * cellSize;
+
+            boardCanvas.style.width = `${w}px`;
+            boardCanvas.style.height = `${h}px`;
+            boardCanvas.width = w * dpr;
+            boardCanvas.height = h * dpr;
+            boardCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Hold canvas
+            holdCanvas.width = 120 * dpr;
+            holdCanvas.height = 72 * dpr;
+            holdCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Next canvas
+            nextCanvas.width = 120 * dpr;
+            nextCanvas.height = 330 * dpr;
+            nextCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvases);
+
+        // --- 5. CORE GAME LOGIC ---
+        function createEmptyBoard() {
+            return Array.from({ length: TOTAL_ROWS }, () => Array(COLS).fill(null));
+        }
+
+        function refillBag() {
+            const pieces = ['I', 'J', 'L', 'O', 'S', 'T', 'Z'];
+            // Fisher-Yates shuffle
+            for (let i = pieces.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
+            }
+            state.bag.push(...pieces);
+        }
+
+        function ensureQueue() {
+            while (state.bag.length < 14) {
+                refillBag();
+            }
+            while (state.nextQueue.length < 5) {
+                state.nextQueue.push(state.bag.shift());
+            }
+        }
+
+        function isValidPosition(type, x, y, rot) {
+            const blocks = SHAPES[type][rot];
+            for (const [bx, by] of blocks) {
+                const nx = x + bx;
+                const ny = y + by;
+                if (nx < 0 || nx >= COLS || ny >= TOTAL_ROWS) return false;
+                if (ny >= 0 && state.board[ny][nx] !== null) return false;
+            }
+            return true;
+        }
+
+        function spawnPiece(forcedType = null) {
+            ensureQueue();
+            const type = forcedType || state.nextQueue.shift();
+            ensureQueue();
+
+            const spawnX = 3;
+            const spawnY = BUFFER_ROWS - 2; // Just above visible grid (rows 18-19)
+            state.active = {
+                type,
+                x: spawnX,
+                y: spawnY,
+                rot: 0
+            };
+            state.lastMoveWasRotation = false;
+            state.lastKickIndex = 0;
+            state.lockTimer = 0;
+            state.lockResets = 0;
+            state.gravityAcc = 0;
+
+            // If blocked immediately at spawn, nudge up 1 row; if still blocked -> Top Out
+            if (!isValidPosition(type, state.active.x, state.active.y, 0)) {
+                state.active.y -= 1;
+                if (!isValidPosition(type, state.active.x, state.active.y, 0)) {
+                    handleTopOut();
+                    return;
+                }
+            }
+            state.lowestY = state.active.y;
+        }
+
+        function handleTopOut() {
+            if (state.mode === 'ZEN') {
+                // In Zen mode, clear board gracefully and continue
+                state.board = createEmptyBoard();
+                addCallout('BOARD RESET', 'text-violet-300');
+                spawnPiece();
+                return;
+            }
+            state.status = 'GAMEOVER';
+            sfx.gameOver();
+            showResultScreen(false);
+        }
+
+        function holdCurrentPiece() {
+            if (state.status !== 'PLAYING' || !state.canHold || !state.active) return;
+            sfx.hold();
+            const currentType = state.active.type;
+            state.canHold = false;
+
+            if (state.holdPiece === null) {
+                state.holdPiece = currentType;
+                spawnPiece();
+            } else {
+                const temp = state.holdPiece;
+                state.holdPiece = currentType;
+                spawnPiece(temp);
+            }
+        }
+
+        function moveHorizontal(dx) {
+            if (!state.active) return false;
+            const nx = state.active.x + dx;
+            if (isValidPosition(state.active.type, nx, state.active.y, state.active.rot)) {
+                state.active.x = nx;
+                state.lastMoveWasRotation = false;
+                registerLockReset();
+                return true;
+            }
+            return false;
+        }
+
+        function rotatePiece(dir) {
+            // dir: 1 = CW, -1 = CCW, 2 = 180
+            if (!state.active || state.status !== 'PLAYING') return false;
+            const { type, x, y, rot } = state.active;
+            if (type === 'O') {
+                sfx.rotate(false);
+                return true;
+            }
+
+            const newRot = (rot + dir + 4) % 4;
+            const key = `${rot}->${newRot}`;
+            const kicks = type === 'I' ? KICKS_I[key] : KICKS_JLSTZ[key];
+
+            for (let i = 0; i < kicks.length; i++) {
+                const [kx, ky] = kicks[i];
+                if (isValidPosition(type, x + kx, y + ky, newRot)) {
+                    state.active.x = x + kx;
+                    state.active.y = y + ky;
+                    state.active.rot = newRot;
+                    state.lastMoveWasRotation = true;
+                    state.lastKickIndex = i;
+                    registerLockReset();
+
+                    const tSpinCheck = checkTSpin();
+                    sfx.rotate(tSpinCheck !== 'NONE');
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function registerLockReset() {
+            if (state.lockResets < 15) {
+                state.lockTimer = 0;
+                state.lockResets++;
+            }
+        }
+
+        function isGrounded() {
+            if (!state.active) return false;
+            return !isValidPosition(state.active.type, state.active.x, state.active.y + 1, state.active.rot);
+        }
+
+        function getGhostY() {
+            if (!state.active) return 0;
+            let gy = state.active.y;
+            while (isValidPosition(state.active.type, state.active.x, gy + 1, state.active.rot)) {
+                gy++;
+            }
+            return gy;
+        }
+
+        // 3-Corner T-Spin Detection (Guideline Standard)
+        function checkTSpin() {
+            if (!state.active || state.active.type !== 'T' || !state.lastMoveWasRotation) {
+                return 'NONE';
+            }
+            const { x, y, rot } = state.active;
+            // 4 corners around the 3x3 T bounding box center (x+1, y+1)
+            const corners = [
+                [x, y],         // Top-Left (0)
+                [x + 2, y],     // Top-Right (1)
+                [x + 2, y + 2], // Bottom-Right (2)
+                [x, y + 2]      // Bottom-Left (3)
+            ];
+
+            const occupied = corners.map(([cx, cy]) => {
+                if (cx < 0 || cx >= COLS || cy >= TOTAL_ROWS) return true;
+                if (cy < 0) return false;
+                return state.board[cy][cx] !== null;
+            });
+
+            const count = occupied.filter(Boolean).length;
+            if (count < 3) return 'NONE';
+
+            // Front corners based on rotation state
+            const frontIndices = {
+                0: [0, 1],
+                1: [1, 2],
+                2: [2, 3],
+                3: [3, 0]
+            }[rot];
+
+            const frontCount = (occupied[frontIndices[0]] ? 1 : 0) + (occupied[frontIndices[1]] ? 1 : 0);
+            if (frontCount === 2 || state.lastKickIndex === 4) {
+                return 'FULL';
+            }
+            return 'MINI';
+        }
+
+        function hardDrop() {
+            if (!state.active || state.status !== 'PLAYING') return;
+            const gy = getGhostY();
+            const droppedRows = gy - state.active.y;
+            state.score += droppedRows * 2;
+            state.active.y = gy;
+
+            sfx.hardDrop();
+            triggerShake(0, 4.5);
+            spawnDropParticles(state.active);
+            lockPiece();
+        }
+
+        function lockPiece() {
+            if (!state.active) return;
+            const { type, x, y, rot } = state.active;
+            const tSpinType = checkTSpin();
+
+            // Check if entire piece locked completely above visible area (Lock Out)
+            let anyVisible = false;
+            for (const [bx, by] of SHAPES[type][rot]) {
+                const ny = y + by;
+                const nx = x + bx;
+                if (ny >= BUFFER_ROWS) anyVisible = true;
+                if (ny >= 0 && ny < TOTAL_ROWS && nx >= 0 && nx < COLS) {
+                    state.board[ny][nx] = type;
+                }
+            }
+
+            state.piecesPlaced++;
+            state.canHold = true;
+
+            if (!anyVisible) {
+                handleTopOut();
+                return;
+            }
+
+            // Check line clears
+            const clearedRows = [];
+            for (let r = 0; r < TOTAL_ROWS; r++) {
+                if (state.board[r].every(cell => cell !== null)) {
+                    clearedRows.push(r);
+                }
+            }
+
+            const lines = clearedRows.length;
+            if (lines > 0) {
+                // Remove cleared rows and prepend empty rows
+                for (const r of clearedRows) {
+                    state.board.splice(r, 1);
+                    state.board.unshift(Array(COLS).fill(null));
+                    if (r >= BUFFER_ROWS) {
+                        state.lineClearFlash.push({ y: r - BUFFER_ROWS, timer: 0.22 });
+                    }
+                }
+
+                state.linesCleared += lines;
+                state.combo++;
+                if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+                // Determine if "Difficult" clear (Quad or T-Spin) for Back-to-Back
+                const isDifficult = lines === 4 || tSpinType !== 'NONE';
+                const wasB2B = state.b2b;
+                if (isDifficult) {
+                    state.b2b = true;
+                } else {
+                    state.b2b = false;
+                }
+
+                // Check All Clear (Perfect Clear)
+                const isAllClear = state.board.every(row => row.every(cell => cell === null));
+
+                // Scoring (Guideline-inspired)
+                let basePoints = 0;
+                let titleText = '';
+                let titleColor = 'text-white';
+
+                if (tSpinType === 'FULL') {
+                    state.tSpinCount++;
+                    const tNames = ['', 'T-SPIN SINGLE', 'T-SPIN DOUBLE', 'T-SPIN TRIPLE'];
+                    const tScores = [400, 800, 1200, 1600];
+                    basePoints = tScores[lines];
+                    titleText = tNames[lines];
+                    titleColor = 'text-fuchsia-400';
+                } else if (tSpinType === 'MINI') {
+                    state.tSpinCount++;
+                    const mNames = ['MINI T-SPIN', 'MINI T-SPIN SINGLE', 'MINI T-SPIN DOUBLE'];
+                    const mScores = [100, 200, 400];
+                    basePoints = mScores[lines] || 200;
+                    titleText = mNames[lines] || 'MINI T-SPIN';
+                    titleColor = 'text-purple-300';
+                } else {
+                    const names = ['', 'SINGLE', 'DOUBLE', 'TRIPLE', 'QUAD'];
+                    const scores = [0, 100, 300, 500, 800];
+                    basePoints = scores[lines];
+                    titleText = names[lines];
+                    titleColor = lines === 4 ? 'text-cyan-300' : 'text-slate-200';
+                    if (lines === 4) state.quadCount++;
+                }
+
+                if (wasB2B && isDifficult) {
+                    basePoints = Math.floor(basePoints * 1.5);
+                }
+                if (state.combo > 0) {
+                    basePoints += 50 * state.combo;
+                }
+                if (isAllClear) {
+                    basePoints += 3500;
+                }
+
+                state.score += basePoints * state.level;
+
+                // Level progression in BLITZ
+                if (state.mode === 'BLITZ') {
+                    state.level = Math.floor(state.linesCleared / 10) + 1;
+                }
+
+                // Visual Callouts & Sound
+                if (isAllClear) {
+                    addCallout('ALL CLEAR!', 'text-amber-300 font-black text-base sm:text-lg');
+                }
+                if (wasB2B && isDifficult) {
+                    addCallout('BACK-TO-BACK', 'text-amber-400 text-[11px]');
+                }
+                addCallout(titleText, `${titleColor} font-black text-sm sm:text-base`);
+                if (state.combo >= 1) {
+                    addCallout(`COMBO x${state.combo}`, 'text-emerald-400 text-xs');
+                }
+
+                sfx.clear(lines, state.combo, wasB2B && isDifficult, tSpinType !== 'NONE');
+                if (lines === 4 || tSpinType !== 'NONE') {
+                    triggerShake((Math.random() - 0.5) * 6, 5);
+                }
+
+                // Check 40 LINES completion
+                if (state.mode === '40L' && state.linesCleared >= 40) {
+                    state.status = 'FINISHED';
+                    sfx.finish();
+                    showResultScreen(true);
+                    return;
+                }
+            } else {
+                // No lines cleared -> reset combo
+                state.combo = -1;
+                if (tSpinType !== 'NONE') {
+                    state.tSpinCount++;
+                    state.score += (tSpinType === 'FULL' ? 400 : 100) * state.level;
+                    addCallout(tSpinType === 'FULL' ? 'T-SPIN' : 'MINI T-SPIN', 'text-fuchsia-300 text-xs');
+                }
+                sfx.lock();
+            }
+
+            spawnPiece();
+        }
+
+        // --- 6. VISUAL CALLOUTS & PARTICLES ---
+        function addCallout(text, extraClasses = '') {
+            const container = document.getElementById('callout-container');
+            const el = document.createElement('div');
+            el.className = `callout-anim font-extrabold tracking-wider drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] leading-tight ${extraClasses}`;
+            el.textContent = text;
+            container.appendChild(el);
+
+            // Keep max 4 visible callouts
+            while (container.children.length > 4) {
+                container.removeChild(container.firstChild);
+            }
+            setTimeout(() => {
+                if (el.parentNode === container) container.removeChild(el);
+            }, 1400);
+        }
+
+        function triggerShake(x, y) {
+            state.shakeX = x;
+            state.shakeY = y;
+        }
+
+        function spawnDropParticles(piece) {
+            const color = PIECE_COLORS[piece.type].light;
+            for (const [bx, by] of SHAPES[piece.type][piece.rot]) {
+                const px = (piece.x + bx + 0.5) * cellSize;
+                const py = (piece.y + by - BUFFER_ROWS + 0.5) * cellSize;
+                for (let i = 0; i < 3; i++) {
+                    state.particles.push({
+                        x: px + (Math.random() - 0.5) * cellSize,
+                        y: py,
+                        vx: (Math.random() - 0.5) * 45,
+                        vy: -Math.random() * 55 - 15,
+                        life: 0.35 + Math.random() * 0.15,
+                        maxLife: 0.5,
+                        color
+                    });
+                }
+            }
+        }
+
+        // --- 7. GRAVITY & MAIN SIMULATION STEP ---
+        function getGravityCellsPerSec() {
+            const lv = state.mode === 'ZEN' ? state.zenLevel : state.level;
+            // Guideline-style exponential gravity curve
+            const cellsPerSec = Math.pow(0.8 - ((lv - 1) * 0.007), lv - 1);
+            return 1 / Math.max(0.001, cellsPerSec);
+        }
+
+        function updateSimulation(dt) {
+            // Update visual decay regardless of state
+            if (Math.abs(state.shakeX) > 0.1 || Math.abs(state.shakeY) > 0.1) {
+                state.shakeX *= Math.pow(0.001, dt);
+                state.shakeY *= Math.pow(0.001, dt);
+                boardWrapper.style.transform = `translate(${state.shakeX.toFixed(1)}px, ${state.shakeY.toFixed(1)}px)`;
+            } else if (boardWrapper.style.transform !== '') {
+                boardWrapper.style.transform = '';
+            }
+
+            state.lineClearFlash = state.lineClearFlash.filter(f => {
+                f.timer -= dt;
+                return f.timer > 0;
+            });
+
+            state.particles = state.particles.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 180 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            // Countdown state
+            if (state.status === 'COUNTDOWN') {
+                state.countdownTimer -= dt;
+                const sec = Math.ceil(state.countdownTimer / 0.6);
+                if (sec !== state.lastCountdownSec && sec > 0) {
+                    state.lastCountdownSec = sec;
+                    document.getElementById('countdown-text').textContent = sec;
+                    sfx.countdown(false);
+                }
+                if (state.countdownTimer <= 0) {
+                    state.status = 'PLAYING';
+                    document.getElementById('countdown-overlay').classList.add('hidden');
+                    sfx.countdown(true);
+                    if (!state.isResumeCountdown) {
+                        spawnPiece();
+                    }
+                    state.isResumeCountdown = false;
+                }
+                return;
+            }
+
+            if (state.status !== 'PLAYING') return;
+
+            // Update Clock
+            state.elapsedMs += dt * 1000;
+            if (state.mode === 'BLITZ' && state.elapsedMs >= state.blitzDurationMs) {
+                state.elapsedMs = state.blitzDurationMs;
+                state.status = 'FINISHED';
+                sfx.finish();
+                showResultScreen(true);
+                return;
+            }
+
+            // Process Horizontal DAS / ARR
+            if (input.dir !== 0) {
+                if (!input.dasCharged) {
+                    input.dasTimer += dt * 1000;
+                    if (input.dasTimer >= handling.das) {
+                        input.dasCharged = true;
+                        input.arrTimer = 0;
+                        // Perform initial auto-shift step
+                        if (handling.arr === 0) {
+                            while (moveHorizontal(input.dir)) {}
+                        } else {
+                            moveHorizontal(input.dir);
+                        }
+                    }
+                } else {
+                    if (handling.arr === 0) {
+                        while (moveHorizontal(input.dir)) {}
+                    } else {
+                        input.arrTimer += dt * 1000;
+                        while (input.arrTimer >= handling.arr) {
+                            input.arrTimer -= handling.arr;
+                            if (!moveHorizontal(input.dir)) break;
+                        }
+                    }
+                }
+            }
+
+            if (!state.active) return;
+
+            // Gravity & Soft Drop
+            let speed = getGravityCellsPerSec();
+            if (input.down) {
+                if (handling.sdf >= 41) {
+                    // Instant Soft Drop (Infinity)
+                    const gy = getGhostY();
+                    const moved = gy - state.active.y;
+                    if (moved > 0) {
+                        state.active.y = gy;
+                        state.score += moved;
+                        state.lastMoveWasRotation = false;
+                        sfx.softDrop();
+                    }
+                } else {
+                    speed = Math.max(speed * handling.sdf, 20);
+                }
+            }
+
+            state.gravityAcc += speed * dt;
+            while (state.gravityAcc >= 1) {
+                state.gravityAcc -= 1;
+                if (isValidPosition(state.active.type, state.active.x, state.active.y + 1, state.active.rot)) {
+                    state.active.y++;
+                    state.lastMoveWasRotation = false;
+                    if (input.down) state.score += 1;
+                    if (state.active.y > state.lowestY) {
+                        state.lowestY = state.active.y;
+                        state.lockResets = 0;
+                    }
+                } else {
+                    state.gravityAcc = 0;
+                    break;
+                }
+            }
+
+            // Lock Delay (500ms standard)
+            if (isGrounded()) {
+                state.lockTimer += dt * 1000;
+                if (state.lockTimer >= 500) {
+                    lockPiece();
+                }
+            } else {
+                state.lockTimer = 0;
+            }
+        }
+
+        // --- 8. RENDERING PIPELINE ---
+        function drawMino(ctx, x, y, size, type, alpha = 1, isGhost = false) {
+            const colors = PIECE_COLORS[type];
+            ctx.save();
+            ctx.globalAlpha = alpha;
+
+            if (isGhost) {
+                ctx.strokeStyle = colors.fill;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x + 2, y + 2, size - 4, size - 4);
+                ctx.fillStyle = colors.fill;
+                ctx.globalAlpha = 0.14;
+                ctx.fillRect(x + 2, y + 2, size - 4, size - 4);
+                ctx.restore();
+                return;
+            }
+
+            // Main block body
+            ctx.fillStyle = colors.fill;
+            ctx.fillRect(x + 0.5, y + 0.5, size - 1, size - 1);
+
+            // Top bevel highlight
+            const bevel = Math.max(2, size * 0.13);
+            ctx.fillStyle = colors.light;
+            ctx.beginPath();
+            ctx.moveTo(x + 0.5, y + 0.5);
+            ctx.lineTo(x + size - 0.5, y + 0.5);
+            ctx.lineTo(x + size - bevel, y + bevel);
+            ctx.lineTo(x + bevel, y + bevel);
+            ctx.closePath();
+            ctx.fill();
+
+            // Bottom bevel shadow
+            ctx.fillStyle = colors.dark;
+            ctx.beginPath();
+            ctx.moveTo(x + 0.5, y + size - 0.5);
+            ctx.lineTo(x + size - 0.5, y + size - 0.5);
+            ctx.lineTo(x + size - bevel, y + size - bevel);
+            ctx.lineTo(x + bevel, y + size - bevel);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function renderBoard() {
+            const w = COLS * cellSize;
+            const h = VISIBLE_ROWS * cellSize;
+            boardCtx.clearRect(0, 0, w, h);
+
+            // Hide board pieces while paused to prevent pause-buffering
+            if (state.status === 'PAUSED') {
+                return;
+            }
+
+            // Draw subtle grid lines
+            boardCtx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+            boardCtx.lineWidth = 1;
+            for (let c = 1; c < COLS; c++) {
+                boardCtx.beginPath();
+                boardCtx.moveTo(c * cellSize, 0);
+                boardCtx.lineTo(c * cellSize, h);
+                boardCtx.stroke();
+            }
+            for (let r = 1; r < VISIBLE_ROWS; r++) {
+                boardCtx.beginPath();
+                boardCtx.moveTo(0, r * cellSize);
+                boardCtx.lineTo(w, r * cellSize);
+                boardCtx.stroke();
+            }
+
+            // Draw locked stack
+            for (let r = BUFFER_ROWS; r < TOTAL_ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const cell = state.board[r][c];
+                    if (cell) {
+                        drawMino(boardCtx, c * cellSize, (r - BUFFER_ROWS) * cellSize, cellSize, cell);
+                    }
+                }
+            }
+
+            // Draw Ghost & Active Piece
+            if (state.active && (state.status === 'PLAYING' || state.status === 'GAMEOVER')) {
+                const { type, x, y, rot } = state.active;
+                const gy = getGhostY();
+
+                // Ghost
+                if (gy > y) {
+                    for (const [bx, by] of SHAPES[type][rot]) {
+                        const vr = gy + by - BUFFER_ROWS;
+                        if (vr >= 0) {
+                            drawMino(boardCtx, (x + bx) * cellSize, vr * cellSize, cellSize, type, 1, true);
+                        }
+                    }
+                }
+
+                // Active Piece (slight brightness pulse during lock delay)
+                const lockRatio = Math.min(1, state.lockTimer / 500);
+                const alpha = 1 - lockRatio * 0.28;
+                for (const [bx, by] of SHAPES[type][rot]) {
+                    const vr = y + by - BUFFER_ROWS;
+                    if (vr >= -1) {
+                        drawMino(boardCtx, (x + bx) * cellSize, vr * cellSize, cellSize, type, alpha, false);
+                    }
+                }
+            }
+
+            // Line clear flash bars
+            for (const flash of state.lineClearFlash) {
+                boardCtx.fillStyle = `rgba(255, 255, 255, ${(flash.timer / 0.22) * 0.75})`;
+                boardCtx.fillRect(0, flash.y * cellSize, w, cellSize);
+            }
+
+            // Particles
+            for (const p of state.particles) {
+                boardCtx.save();
+                boardCtx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                boardCtx.fillStyle = p.color;
+                boardCtx.fillRect(p.x - 2, p.y - 2, 4, 4);
+                boardCtx.restore();
+            }
+        }
+
+        function drawMiniPiece(ctx, type, centerX, centerY, miniSize, grayedOut = false) {
+            if (!type) return;
+            const blocks = SHAPES[type][0];
+            let minX = 4, maxX = 0, minY = 4, maxY = 0;
+            for (const [bx, by] of blocks) {
+                if (bx < minX) minX = bx;
+                if (bx > maxX) maxX = bx;
+                if (by < minY) minY = by;
+                if (by > maxY) maxY = by;
+            }
+            const pw = (maxX - minX + 1) * miniSize;
+            const ph = (maxY - minY + 1) * miniSize;
+            const startX = centerX - pw / 2 - minX * miniSize;
+            const startY = centerY - ph / 2 - minY * miniSize;
+
+            for (const [bx, by] of blocks) {
+                if (grayedOut) {
+                    ctx.fillStyle = '#475569';
+                    ctx.fillRect(startX + bx * miniSize + 1, startY + by * miniSize + 1, miniSize - 2, miniSize - 2);
+                } else {
+                    drawMino(ctx, startX + bx * miniSize, startY + by * miniSize, miniSize, type);
+                }
+            }
+        }
+
+        function renderSideCanvases() {
+            // Hold
+            holdCtx.clearRect(0, 0, 120, 72);
+            if (state.holdPiece && state.status !== 'PAUSED') {
+                drawMiniPiece(holdCtx, state.holdPiece, 60, 36, 20, !state.canHold);
+            }
+
+            // Next 5
+            nextCtx.clearRect(0, 0, 120, 330);
+            if (state.status === 'PAUSED') return;
+            for (let i = 0; i < Math.min(5, state.nextQueue.length); i++) {
+                const size = i === 0 ? 20 : 17;
+                const yCenter = 34 + i * 64;
+                drawMiniPiece(nextCtx, state.nextQueue[i], 60, yCenter, size, false);
+            }
+        }
+
+        // --- 9. HUD & RECORDS MANAGEMENT ---
+        function formatTime(ms) {
+            const totalSec = Math.max(0, ms / 1000);
+            const mins = Math.floor(totalSec / 60);
+            const secs = Math.floor(totalSec % 60);
+            const hundredths = Math.floor((ms % 1000) / 10);
+            return `${mins}:${secs.toString().padStart(2, '0')}.${hundredths.toString().padStart(2, '0')}`;
+        }
+
+        function getBestRecord(mode) {
+            return localStorage.getItem(`tetrio_solo_best_${mode}`);
+        }
+
+        function saveBestRecord(mode, val) {
+            localStorage.setItem(`tetrio_solo_best_${mode}`, val);
+        }
+
+        function updateHUD() {
+            const pLabel = document.getElementById('stat-primary-label');
+            const pVal = document.getElementById('stat-primary-value');
+            const tLabel = document.getElementById('stat-time-label');
+            const tVal = document.getElementById('stat-time');
+            const bestEl = document.getElementById('stat-best');
+
+            if (state.mode === '40L') {
+                pLabel.textContent = '남은 라인';
+                pVal.textContent = Math.max(0, 40 - state.linesCleared);
+                tLabel.textContent = 'TIME';
+                tVal.textContent = formatTime(state.elapsedMs);
+                const best = getBestRecord('40L');
+                bestEl.textContent = best ? formatTime(parseFloat(best)) : '--';
+            } else if (state.mode === 'BLITZ') {
+                pLabel.textContent = 'SCORE';
+                pVal.textContent = state.score.toLocaleString();
+                tLabel.textContent = '남은 시간';
+                const rem = Math.max(0, state.blitzDurationMs - state.elapsedMs);
+                tVal.textContent = formatTime(rem);
+                tVal.className = rem < 15000
+                    ? 'text-base sm:text-xl font-extrabold font-mono-num text-rose-400 animate-pulse'
+                    : 'text-base sm:text-xl font-extrabold font-mono-num text-slate-100';
+                const best = getBestRecord('BLITZ');
+                bestEl.textContent = best ? parseInt(best, 10).toLocaleString() : '--';
+            } else {
+                pLabel.textContent = 'LINES';
+                pVal.textContent = state.linesCleared;
+                tLabel.textContent = 'TIME';
+                tVal.textContent = formatTime(state.elapsedMs);
+                bestEl.textContent = 'ENDLESS';
+            }
+
+            const secs = state.elapsedMs / 1000;
+            const pps = secs > 0.1 ? (state.piecesPlaced / secs) : 0;
+            document.getElementById('stat-pps').textContent = pps.toFixed(2);
+            document.getElementById('stat-pieces').textContent = state.piecesPlaced;
+            document.getElementById('stat-score').textContent = state.score.toLocaleString();
+        }
+
+        function showResultScreen(isSuccess) {
+            const overlay = document.getElementById('result-overlay');
+            const badge = document.getElementById('result-badge');
+            const title = document.getElementById('result-title');
+            const subtitle = document.getElementById('result-subtitle');
+            const mainLabel = document.getElementById('res-main-label');
+            const mainVal = document.getElementById('res-main-val');
+
+            badge.classList.add('hidden');
+            let isNewBest = false;
+
+            if (state.mode === '40L') {
+                if (isSuccess) {
+                    title.textContent = '40 LINES CLEAR!';
+                    title.className = 'text-2xl sm:text-3xl font-black tracking-tight text-white mb-1';
+                    subtitle.textContent = '스프린트 완주 기록';
+                    mainLabel.textContent = 'FINAL TIME';
+                    mainVal.textContent = formatTime(state.elapsedMs);
+
+                    const prevBest = getBestRecord('40L');
+                    if (!prevBest || state.elapsedMs < parseFloat(prevBest)) {
+                        saveBestRecord('40L', state.elapsedMs.toString());
+                        isNewBest = true;
+                    }
+                } else {
+                    title.textContent = 'TOP OUT';
+                    title.className = 'text-2xl sm:text-3xl font-black tracking-tight text-rose-400 mb-1';
+                    subtitle.textContent = '블록이 천장에 닿았습니다';
+                    mainLabel.textContent = 'LINES CLEARED';
+                    mainVal.textContent = `${state.linesCleared} / 40`;
+                }
+            } else if (state.mode === 'BLITZ') {
+                title.textContent = isSuccess ? 'TIME UP!' : 'TOP OUT';
+                title.className = isSuccess
+                    ? 'text-2xl sm:text-3xl font-black tracking-tight text-amber-300 mb-1'
+                    : 'text-2xl sm:text-3xl font-black tracking-tight text-rose-400 mb-1';
+                subtitle.textContent = '2분 스코어 어택 결과';
+                mainLabel.textContent = 'FINAL SCORE';
+                mainVal.textContent = state.score.toLocaleString();
+
+                const prevBest = getBestRecord('BLITZ');
+                if (state.score > 0 && (!prevBest || state.score > parseInt(prevBest, 10))) {
+                    saveBestRecord('BLITZ', state.score.toString());
+                    isNewBest = true;
+                }
+            }
+
+            if (isNewBest) {
+                badge.classList.remove('hidden');
+            }
+
+            const secs = Math.max(0.01, state.elapsedMs / 1000);
+            document.getElementById('res-pps').textContent = (state.piecesPlaced / secs).toFixed(2);
+            document.getElementById('res-pieces-lines').textContent = `${state.piecesPlaced} / ${state.linesCleared}`;
+            document.getElementById('res-combo').textContent = Math.max(0, state.maxCombo);
+            document.getElementById('res-specials').textContent = `${state.quadCount} / ${state.tSpinCount}`;
+
+            updateHUD();
+            overlay.classList.remove('hidden');
+        }
+
+        // --- 10. INITIALIZATION, PAUSE & GAME RESET ---
+        function clearInputState() {
+            input.left = false;
+            input.right = false;
+            input.down = false;
+            input.dir = 0;
+            input.dasTimer = 0;
+            input.arrTimer = 0;
+            input.dasCharged = false;
+        }
+
+        function pauseGame() {
+            if (state.status !== 'PLAYING' && state.status !== 'COUNTDOWN') return;
+            state.status = 'PAUSED';
+            clearInputState();
+            document.getElementById('countdown-overlay').classList.add('hidden');
+            document.getElementById('pause-overlay').classList.remove('hidden');
+            sfx.playTone(280, 'sine', 0.09, 0.1, 210);
+        }
+
+        function resumeGame() {
+            if (state.status !== 'PAUSED') return;
+            document.getElementById('pause-overlay').classList.add('hidden');
+            clearInputState();
+
+            if (state.mode === 'ZEN') {
+                state.status = 'PLAYING';
+                sfx.countdown(true);
+            } else {
+                // Crisp 3-2-1 countdown on resume so fingers are ready
+                state.status = 'COUNTDOWN';
+                state.isResumeCountdown = true;
+                state.countdownTimer = 1.5;
+                state.lastCountdownSec = 4;
+                document.getElementById('countdown-text').textContent = '3';
+                document.getElementById('countdown-sub').textContent = 'RESUMING';
+                document.getElementById('countdown-overlay').classList.remove('hidden');
+            }
+        }
+
+        function openMainMenu() {
+            state.status = 'MENU';
+            clearInputState();
+            document.getElementById('pause-overlay').classList.add('hidden');
+            document.getElementById('countdown-overlay').classList.add('hidden');
+            document.getElementById('result-overlay').classList.add('hidden');
+            document.getElementById('menu-overlay').classList.remove('hidden');
+        }
+
+        function resetGame(newMode = null) {
+            if (newMode) state.mode = newMode;
+
+            clearInputState();
+            state.board = createEmptyBoard();
+            state.bag = [];
+            state.nextQueue = [];
+            ensureQueue();
+
+            state.holdPiece = null;
+            state.canHold = true;
+            state.active = null;
+            state.isResumeCountdown = false;
+
+            state.elapsedMs = 0;
+            state.linesCleared = 0;
+            state.piecesPlaced = 0;
+            state.score = 0;
+            state.level = state.mode === 'ZEN' ? state.zenLevel : 1;
+            state.combo = -1;
+            state.maxCombo = 0;
+            state.b2b = false;
+            state.quadCount = 0;
+            state.tSpinCount = 0;
+            state.lineClearFlash = [];
+            state.particles = [];
+
+            document.getElementById('callout-container').innerHTML = '';
+            document.getElementById('result-overlay').classList.add('hidden');
+            document.getElementById('pause-overlay').classList.add('hidden');
+            document.getElementById('menu-overlay').classList.add('hidden');
+            document.getElementById('zen-controls').classList.toggle('hidden', state.mode !== 'ZEN');
+
+            // Update Mode Tab Styling
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                const active = btn.dataset.mode === state.mode;
+                btn.className = active
+                    ? 'mode-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-violet-600 text-white shadow-md shadow-violet-600/25'
+                    : 'mode-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all';
+            });
+
+            if (state.mode === 'ZEN') {
+                state.status = 'PLAYING';
+                document.getElementById('countdown-overlay').classList.add('hidden');
+                spawnPiece();
+            } else {
+                state.status = 'COUNTDOWN';
+                state.countdownTimer = 1.8;
+                state.lastCountdownSec = 4;
+                document.getElementById('countdown-text').textContent = '3';
+                document.getElementById('countdown-sub').textContent = 'GET READY';
+                document.getElementById('countdown-overlay').classList.remove('hidden');
+            }
+
+            updateHUD();
+        }
+
+        // --- 11. INPUT LISTENERS (KEYBOARD & TOUCH) ---
+        window.addEventListener('keydown', (e) => {
+            // Ignore when settings modal is open
+            if (!document.getElementById('settings-modal').classList.contains('hidden')) {
+                if (e.code === 'Escape') closeSettingsModal();
+                return;
+            }
+
+            if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(e.code)) {
+                e.preventDefault();
+            }
+
+            if (e.repeat) return; // Ignore OS auto-repeat; we handle DAS/ARR ourselves!
+
+            // Pause / Resume toggle with Escape or P
+            if (e.code === 'Escape' || e.code === 'KeyP') {
+                if (state.status === 'PLAYING' || state.status === 'COUNTDOWN') {
+                    pauseGame();
+                } else if (state.status === 'PAUSED') {
+                    resumeGame();
+                }
+                return;
+            }
+
+            if (e.code === 'KeyR' && state.status !== 'MENU') {
+                resetGame();
+                return;
+            }
+
+            if (state.status !== 'PLAYING') return;
+
+            switch (e.code) {
+                case 'ArrowLeft':
+                    input.left = true;
+                    input.dir = -1;
+                    input.dasTimer = 0;
+                    input.arrTimer = 0;
+                    input.dasCharged = false;
+                    if (moveHorizontal(-1)) sfx.move();
+                    break;
+                case 'ArrowRight':
+                    input.right = true;
+                    input.dir = 1;
+                    input.dasTimer = 0;
+                    input.arrTimer = 0;
+                    input.dasCharged = false;
+                    if (moveHorizontal(1)) sfx.move();
+                    break;
+                case 'ArrowDown':
+                    input.down = true;
+                    break;
+                case 'Space':
+                    hardDrop();
+                    break;
+                case 'ArrowUp':
+                case 'KeyX':
+                    rotatePiece(1);
+                    break;
+                case 'KeyZ':
+                case 'ControlLeft':
+                case 'ControlRight':
+                    rotatePiece(-1);
+                    break;
+                case 'KeyA':
+                    rotatePiece(2);
+                    break;
+                case 'KeyC':
+                case 'ShiftLeft':
+                case 'ShiftRight':
+                    holdCurrentPiece();
+                    break;
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            switch (e.code) {
+                case 'ArrowLeft':
+                    input.left = false;
+                    input.dir = input.right ? 1 : 0;
+                    input.dasTimer = 0;
+                    input.dasCharged = false;
+                    break;
+                case 'ArrowRight':
+                    input.right = false;
+                    input.dir = input.left ? -1 : 0;
+                    input.dasTimer = 0;
+                    input.dasCharged = false;
+                    break;
+                case 'ArrowDown':
+                    input.down = false;
+                    break;
+            }
+        });
+
+        // Mobile Touch Buttons
+        document.querySelectorAll('.touch-btn').forEach(btn => {
+            const action = btn.dataset.touch;
+            btn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                if (state.status !== 'PLAYING') return;
+                if (action === 'left') {
+                    input.left = true; input.dir = -1; input.dasTimer = 0; input.dasCharged = false;
+                    if (moveHorizontal(-1)) sfx.move();
+                } else if (action === 'right') {
+                    input.right = true; input.dir = 1; input.dasTimer = 0; input.dasCharged = false;
+                    if (moveHorizontal(1)) sfx.move();
+                } else if (action === 'down') {
+                    input.down = true;
+                } else if (action === 'cw') {
+                    rotatePiece(1);
+                } else if (action === 'ccw') {
+                    rotatePiece(-1);
+                } else if (action === 'hold') {
+                    holdCurrentPiece();
+                } else if (action === 'harddrop') {
+                    hardDrop();
+                }
+            }, { passive: false });
+
+            btn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                if (action === 'left') { input.left = false; input.dir = input.right ? 1 : 0; }
+                if (action === 'right') { input.right = false; input.dir = input.left ? -1 : 0; }
+                if (action === 'down') { input.down = false; }
+            });
+        });
+
+        // --- 12. UI EVENT WIRING & SETTINGS MODAL ---
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.blur();
+                resetGame(btn.dataset.mode);
+            });
+        });
+
+        document.getElementById('btn-restart').addEventListener('click', (e) => {
+            e.currentTarget.blur();
+            resetGame();
+        });
+
+        document.getElementById('btn-pause').addEventListener('click', (e) => {
+            e.currentTarget.blur();
+            if (state.status === 'PLAYING' || state.status === 'COUNTDOWN') {
+                pauseGame();
+            } else if (state.status === 'PAUSED') {
+                resumeGame();
+            }
+        });
+
+        document.getElementById('btn-resume').addEventListener('click', (e) => {
+            e.currentTarget.blur();
+            resumeGame();
+        });
+
+        document.getElementById('btn-pause-restart').addEventListener('click', (e) => {
+            e.currentTarget.blur();
+            resetGame();
+        });
+
+        document.getElementById('btn-pause-settings').addEventListener('click', (e) => {
+            e.currentTarget.blur();
+            openSettingsModal();
+        });
+
+        document.getElementById('btn-pause-menu').addEventListener('click', (e) => {
+            e.currentTarget.blur();
+            openMainMenu();
+        });
+
+        document.querySelectorAll('.menu-mode-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.currentTarget.blur();
+                resetGame(btn.dataset.selectMode);
+            });
+        });
+
+        // Auto-pause when tab/window loses focus during active gameplay
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && state.status === 'PLAYING') {
+                pauseGame();
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            if (state.status === 'PLAYING') {
+                pauseGame();
+            }
+        });
+
+        document.getElementById('btn-play-again').addEventListener('click', (e) => {
+            e.currentTarget.blur();
+            resetGame();
+        });
+
+        // Sound toggle
+        const btnSound = document.getElementById('btn-sound');
+        function syncSoundIcon() {
+            document.getElementById('icon-sound-on').classList.toggle('hidden', sfx.muted);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', !sfx.muted);
+        }
+        syncSoundIcon();
+        btnSound.addEventListener('click', () => {
+            btnSound.blur();
+            sfx.toggleMute();
+            syncSoundIcon();
+        });
+
+        // Zen Level buttons
+        document.getElementById('zen-lv-down').addEventListener('click', (e) => {
+            e.currentTarget.blur();
+            state.zenLevel = Math.max(1, state.zenLevel - 1);
+            state.level = state.zenLevel;
+            document.getElementById('zen-lv-val').textContent = state.zenLevel;
+        });
+        document.getElementById('zen-lv-up').addEventListener('click', (e) => {
+            e.currentTarget.blur();
+            state.zenLevel = Math.min(20, state.zenLevel + 1);
+            state.level = state.zenLevel;
+            document.getElementById('zen-lv-val').textContent = state.zenLevel;
+        });
+
+        // Handling Modal Logic
+        const settingsModal = document.getElementById('settings-modal');
+        const inputDas = document.getElementById('input-das');
+        const inputArr = document.getElementById('input-arr');
+        const inputSdf = document.getElementById('input-sdf');
+
+        function syncHandlingUI() {
+            inputDas.value = handling.das;
+            inputArr.value = handling.arr;
+            inputSdf.value = handling.sdf;
+
+            document.getElementById('val-das').textContent = `${handling.das} ms (${(handling.das / 16.67).toFixed(1)}F)`;
+            document.getElementById('val-arr').textContent = handling.arr === 0 ? '0 ms (즉시)' : `${handling.arr} ms (${(handling.arr / 16.67).toFixed(1)}F)`;
+            document.getElementById('val-sdf').textContent = handling.sdf >= 41 ? '∞ (즉시 낙하)' : `${handling.sdf}x`;
+        }
+
+        function openSettingsModal() {
+            if (state.status === 'PLAYING' || state.status === 'COUNTDOWN') {
+                pauseGame();
+            }
+            syncHandlingUI();
+            settingsModal.classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            localStorage.setItem('tetrio_solo_handling', JSON.stringify(handling));
+            settingsModal.classList.add('hidden');
+        }
+
+        document.getElementById('btn-settings').addEventListener('click', (e) => {
+            e.currentTarget.blur();
+            openSettingsModal();
+        });
+        document.getElementById('btn-close-settings').addEventListener('click', closeSettingsModal);
+        document.getElementById('btn-save-settings').addEventListener('click', closeSettingsModal);
+
+        inputDas.addEventListener('input', () => { handling.das = parseInt(inputDas.value, 10); syncHandlingUI(); });
+        inputArr.addEventListener('input', () => { handling.arr = parseInt(inputArr.value, 10); syncHandlingUI(); });
+        inputSdf.addEventListener('input', () => { handling.sdf = parseInt(inputSdf.value, 10); syncHandlingUI(); });
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const p = btn.dataset.preset;
+                if (p === 'default') handling = { das: 133, arr: 10, sdf: 20 };
+                if (p === 'fast') handling = { das: 100, arr: 3, sdf: 41 };
+                if (p === 'pro') handling = { das: 75, arr: 0, sdf: 41 };
+                syncHandlingUI();
+            });
+        });
+
+        // --- 13. MAIN ANIMATION LOOP ---
+        let lastFrameTime = performance.now();
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastFrameTime) / 1000); // Cap dt at 50ms
+            lastFrameTime = now;
+
+            updateSimulation(dt);
+            renderBoard();
+            renderSideCanvases();
+            updateHUD();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.onload = function () {
+            resizeCanvases();
+            resetGame('40L');
+            lastFrameTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
