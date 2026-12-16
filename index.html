@@ -28,8 +28,9 @@
             background-color: var(--bg-main);
             color: var(--text-primary);
             font-family: 'Inter', sans-serif;
-            overflow-x: hidden;
-            min-height: 100vh;
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
         }
@@ -106,7 +107,7 @@
 <body class="bg-tetrio-grid items-center justify-between">
 
     <!-- Top Navigation Bar -->
-    <header class="w-full max-w-6xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/5 bg-[#0e0e14]/80 backdrop-blur-md z-20">
+    <header id="top-header" class="w-full max-w-6xl px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-white/5 bg-[#0e0e14]/80 backdrop-blur-md z-20 shrink-0">
         <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center font-black text-white shadow-lg shadow-violet-600/30 text-sm tracking-tighter">
                 T
@@ -164,33 +165,33 @@
     </header>
 
     <!-- Main Game Arena -->
-    <main class="flex-1 w-full max-w-5xl px-2 sm:px-6 py-3 sm:py-5 flex flex-col items-center justify-center">
-        <div class="flex items-stretch justify-center gap-3 sm:gap-5 w-full">
+    <main id="main-arena" class="flex-1 min-h-0 w-full max-w-5xl px-2 sm:px-6 py-2 flex flex-col items-center justify-center overflow-hidden">
+        <div id="arena-columns" class="flex items-stretch justify-center gap-2.5 sm:gap-5 w-full max-h-full">
             
             <!-- LEFT COLUMN: HOLD + STATS + CALLOUTS -->
-            <div class="w-24 sm:w-44 flex flex-col justify-between">
+            <div class="w-24 sm:w-44 flex flex-col justify-between min-h-0">
                 <!-- HOLD Box -->
-                <div class="bg-[#13131a]/90 border border-white/10 rounded-xl overflow-hidden shadow-lg">
-                    <div class="bg-[#1b1b26] px-3 py-1.5 border-b border-white/5 flex items-center justify-between">
-                        <span class="text-[11px] sm:text-xs font-extrabold tracking-widest text-slate-300">HOLD</span>
+                <div class="bg-[#13131a]/90 border border-white/10 rounded-xl overflow-hidden shadow-lg shrink-0">
+                    <div class="bg-[#1b1b26] px-2.5 sm:px-3 py-1 border-b border-white/5 flex items-center justify-between">
+                        <span class="text-[10px] sm:text-xs font-extrabold tracking-widest text-slate-300">HOLD</span>
                         <span class="text-[10px] font-mono-num text-slate-500 hidden sm:inline">[C / SHIFT]</span>
                     </div>
-                    <div class="p-2 sm:p-3 flex items-center justify-center h-20 sm:h-24">
+                    <div class="p-1.5 sm:p-2 flex items-center justify-center h-14 sm:h-20">
                         <canvas id="hold-canvas" width="120" height="72" class="max-w-full max-h-full"></canvas>
                     </div>
                 </div>
 
                 <!-- Combat Callout Zone (T-SPIN, QUAD, B2B, COMBO) -->
-                <div id="callout-container" class="my-2 min-h-[95px] sm:min-h-[120px] flex flex-col items-end justify-center text-right pr-1 pointer-events-none">
+                <div id="callout-container" class="my-1 flex-1 min-h-[44px] flex flex-col items-end justify-center text-right pr-1 pointer-events-none overflow-hidden">
                     <!-- Dynamic callout badges injected here -->
                 </div>
 
                 <!-- Live Telemetry Stats -->
-                <div class="bg-[#13131a]/90 border border-white/10 rounded-xl p-2.5 sm:p-3.5 flex flex-col gap-2.5 sm:gap-3 shadow-lg">
+                <div class="bg-[#13131a]/90 border border-white/10 rounded-xl p-2 sm:p-3 flex flex-col gap-1.5 sm:gap-2 shadow-lg shrink-0">
                     <!-- Mode Specific Primary Metric -->
                     <div>
                         <div id="stat-primary-label" class="text-[10px] sm:text-xs font-bold tracking-wider text-violet-400 uppercase">남은 라인</div>
-                        <div id="stat-primary-value" class="text-xl sm:text-3xl font-black font-mono-num text-white leading-tight">40</div>
+                        <div id="stat-primary-value" class="text-lg sm:text-2xl font-black font-mono-num text-white leading-tight">40</div>
                     </div>
 
                     <div class="h-px bg-white/5"></div>
@@ -198,37 +199,37 @@
                     <!-- Time -->
                     <div>
                         <div id="stat-time-label" class="text-[10px] sm:text-xs font-bold tracking-wider text-slate-400 uppercase">TIME</div>
-                        <div id="stat-time" class="text-base sm:text-xl font-extrabold font-mono-num text-slate-100">0:00.00</div>
+                        <div id="stat-time" class="text-sm sm:text-lg font-extrabold font-mono-num text-slate-100 leading-tight">0:00.00</div>
                     </div>
 
                     <!-- PPS & Pieces -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                         <div>
-                            <div class="text-[10px] font-bold tracking-wider text-slate-400">PPS</div>
-                            <div id="stat-pps" class="text-sm sm:text-base font-bold font-mono-num text-cyan-400">0.00</div>
+                            <div class="text-[9px] sm:text-[10px] font-bold tracking-wider text-slate-400">PPS</div>
+                            <div id="stat-pps" class="text-xs sm:text-sm font-bold font-mono-num text-cyan-400">0.00</div>
                         </div>
                         <div>
-                            <div class="text-[10px] font-bold tracking-wider text-slate-400">PIECES</div>
-                            <div id="stat-pieces" class="text-sm sm:text-base font-bold font-mono-num text-slate-200">0</div>
+                            <div class="text-[9px] sm:text-[10px] font-bold tracking-wider text-slate-400">PIECES</div>
+                            <div id="stat-pieces" class="text-xs sm:text-sm font-bold font-mono-num text-slate-200">0</div>
                         </div>
                     </div>
 
                     <!-- Score & Level (Shown especially in Blitz/Zen) -->
                     <div id="stat-score-block">
-                        <div class="text-[10px] font-bold tracking-wider text-slate-400">SCORE</div>
-                        <div id="stat-score" class="text-sm sm:text-base font-bold font-mono-num text-amber-300">0</div>
+                        <div class="text-[9px] sm:text-[10px] font-bold tracking-wider text-slate-400">SCORE</div>
+                        <div id="stat-score" class="text-xs sm:text-sm font-bold font-mono-num text-amber-300">0</div>
                     </div>
 
                     <!-- Best Record -->
                     <div class="pt-1 border-t border-white/5">
-                        <div class="text-[10px] font-bold tracking-wider text-slate-500">PERSONAL BEST</div>
-                        <div id="stat-best" class="text-xs sm:text-sm font-bold font-mono-num text-emerald-400">--</div>
+                        <div class="text-[9px] sm:text-[10px] font-bold tracking-wider text-slate-500">PERSONAL BEST</div>
+                        <div id="stat-best" class="text-[11px] sm:text-xs font-bold font-mono-num text-emerald-400">--</div>
                     </div>
                 </div>
             </div>
 
             <!-- CENTER COLUMN: MAIN PLAYFIELD -->
-            <div class="relative flex flex-col items-center">
+            <div class="relative flex flex-col items-center justify-center shrink-0">
                 <!-- Top Buffer / Danger Warning Bar -->
                 <div id="board-wrapper" class="relative rounded-xl overflow-hidden bg-[#0a0a0e] border-2 border-white/15">
                     <canvas id="board-canvas"></canvas>
@@ -266,8 +267,8 @@
                     </div>
 
                     <!-- Mode Select / Main Menu Overlay -->
-                    <div id="menu-overlay" class="hidden absolute inset-0 bg-[#0a0a10]/94 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center z-20">
-                        <div class="text-[11px] font-extrabold tracking-widest text-violet-400 uppercase mb-1">GAME MODE</div>
+                    <div id="menu-overlay" class="absolute inset-0 bg-[#0a0a10]/94 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center z-20">
+                        <div class="text-[11px] font-extrabold tracking-widest text-violet-400 uppercase mb-1">SELECT MODE TO START</div>
                         <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white mb-4">TETRIS</h2>
                         <div class="w-full max-w-[230px] flex flex-col gap-2.5">
                             <button data-select-mode="40L" class="menu-mode-btn w-full p-3 rounded-xl bg-[#161622] hover:bg-violet-600/25 border border-white/10 hover:border-violet-500/50 text-left transition-all group">
@@ -342,21 +343,21 @@
             </div>
 
             <!-- RIGHT COLUMN: NEXT (5) + CONTROLS GUIDE -->
-            <div class="w-24 sm:w-44 flex flex-col justify-between">
+            <div class="w-24 sm:w-44 flex flex-col justify-between min-h-0">
                 <!-- NEXT 5 Queue -->
-                <div class="bg-[#13131a]/90 border border-white/10 rounded-xl overflow-hidden shadow-lg">
-                    <div class="bg-[#1b1b26] px-3 py-1.5 border-b border-white/5 flex items-center justify-between">
-                        <span class="text-[11px] sm:text-xs font-extrabold tracking-widest text-slate-300">NEXT</span>
+                <div class="bg-[#13131a]/90 border border-white/10 rounded-xl overflow-hidden shadow-lg shrink-0">
+                    <div class="bg-[#1b1b26] px-2.5 sm:px-3 py-1 border-b border-white/5 flex items-center justify-between">
+                        <span class="text-[10px] sm:text-xs font-extrabold tracking-widest text-slate-300">NEXT</span>
                         <span class="text-[10px] font-mono-num text-violet-400 font-bold">5</span>
                     </div>
-                    <div class="p-1.5 sm:p-2.5 flex items-center justify-center">
-                        <canvas id="next-canvas" width="120" height="330" class="max-w-full h-auto"></canvas>
+                    <div class="p-1 sm:p-2 flex items-center justify-center">
+                        <canvas id="next-canvas" width="120" height="270" class="max-w-full h-auto"></canvas>
                     </div>
                 </div>
 
                 <!-- Compact Keybind Reference (Desktop) -->
-                <div id="controls-guide" class="hidden sm:flex flex-col gap-1.5 bg-[#13131a]/90 border border-white/10 rounded-xl p-3 text-[11px] text-slate-400 shadow-lg mt-3">
-                    <div class="text-[10px] font-extrabold tracking-wider text-slate-300 mb-0.5">CONTROLS</div>
+                <div id="controls-guide" class="hidden sm:flex flex-col gap-1 bg-[#13131a]/90 border border-white/10 rounded-xl p-2.5 text-[10px] text-slate-400 shadow-lg mt-2 shrink-0">
+                    <div class="text-[10px] font-extrabold tracking-wider text-slate-300">CONTROLS</div>
                     <div class="flex justify-between"><span>양옆 이동</span><span id="guide-move" class="font-mono-num text-slate-200">← / →</span></div>
                     <div class="flex justify-between"><span>아래 이동</span><span id="guide-softDrop" class="font-mono-num text-slate-200">↓</span></div>
                     <div class="flex justify-between"><span>하드 드롭</span><span id="guide-hardDrop" class="font-mono-num text-slate-200">SPACE</span></div>
@@ -372,14 +373,14 @@
         </div>
 
         <!-- Mobile Touch Controls (Visible only on small touch devices) -->
-        <div class="sm:hidden w-full max-w-md mt-3 grid grid-cols-5 gap-1.5 px-1">
-            <button data-touch="left" class="touch-btn py-3.5 rounded-xl bg-[#191924] active:bg-violet-600 border border-white/10 font-bold text-base">◀</button>
-            <button data-touch="down" class="touch-btn py-3.5 rounded-xl bg-[#191924] active:bg-violet-600 border border-white/10 font-bold text-base">▼</button>
-            <button data-touch="right" class="touch-btn py-3.5 rounded-xl bg-[#191924] active:bg-violet-600 border border-white/10 font-bold text-base">▶</button>
-            <button data-touch="ccw" class="touch-btn py-3.5 rounded-xl bg-[#191924] active:bg-violet-600 border border-white/10 font-bold text-xs">↺ X/Z</button>
-            <button data-touch="cw" class="touch-btn py-3.5 rounded-xl bg-[#191924] active:bg-violet-600 border border-white/10 font-bold text-xs">↻ ↑</button>
-            <button data-touch="hold" class="touch-btn col-span-2 py-3 rounded-xl bg-[#191924] active:bg-amber-600 border border-white/10 font-bold text-xs">HOLD (C)</button>
-            <button data-touch="harddrop" class="touch-btn col-span-3 py-3 rounded-xl bg-violet-600/80 active:bg-violet-500 border border-violet-400/30 font-extrabold text-xs tracking-wider">HARD DROP</button>
+        <div id="mobile-controls" class="sm:hidden w-full max-w-md mt-2 grid grid-cols-5 gap-1.5 px-1 shrink-0">
+            <button data-touch="left" class="touch-btn py-2.5 rounded-xl bg-[#191924] active:bg-violet-600 border border-white/10 font-bold text-base">◀</button>
+            <button data-touch="down" class="touch-btn py-2.5 rounded-xl bg-[#191924] active:bg-violet-600 border border-white/10 font-bold text-base">▼</button>
+            <button data-touch="right" class="touch-btn py-2.5 rounded-xl bg-[#191924] active:bg-violet-600 border border-white/10 font-bold text-base">▶</button>
+            <button data-touch="ccw" class="touch-btn py-2.5 rounded-xl bg-[#191924] active:bg-violet-600 border border-white/10 font-bold text-xs">↺ X/Z</button>
+            <button data-touch="cw" class="touch-btn py-2.5 rounded-xl bg-[#191924] active:bg-violet-600 border border-white/10 font-bold text-xs">↻ ↑</button>
+            <button data-touch="hold" class="touch-btn col-span-2 py-2.5 rounded-xl bg-[#191924] active:bg-amber-600 border border-white/10 font-bold text-xs">HOLD (C)</button>
+            <button data-touch="harddrop" class="touch-btn col-span-3 py-2.5 rounded-xl bg-violet-600/80 active:bg-violet-500 border border-violet-400/30 font-extrabold text-xs tracking-wider">HARD DROP</button>
         </div>
     </main>
 
@@ -763,7 +764,7 @@
 
         const state = {
             mode: '40L', // '40L' | 'BLITZ' | 'ZEN'
-            status: 'COUNTDOWN', // 'MENU' | 'COUNTDOWN' | 'PLAYING' | 'PAUSED' | 'FINISHED' | 'GAMEOVER'
+            status: 'MENU', // 'MENU' | 'COUNTDOWN' | 'PLAYING' | 'PAUSED' | 'FINISHED' | 'GAMEOVER'
             pausedFrom: 'PLAYING',
             grid: [],
             bag: [],
@@ -1588,13 +1589,17 @@
             const vh = window.innerHeight;
             const vw = window.innerWidth;
 
-            // Compute optimal cell size for desktop and mobile screens
-            const reservedHeight = vw < 640 ? 225 : 135;
-            const maxBoardHeight = Math.max(320, vh - reservedHeight);
-            const maxBoardWidth = vw < 640 ? vw * 0.50 : 340;
+            const headerEl = document.getElementById('top-header');
+            const mobileCtrlEl = document.getElementById('mobile-controls');
+            const headerH = headerEl ? headerEl.offsetHeight : 56;
+            const mobileH = (mobileCtrlEl && vw < 640) ? (mobileCtrlEl.offsetHeight + 12) : 0;
 
-            cellSize = Math.floor(Math.min(maxBoardHeight / VISIBLE_ROWS, maxBoardWidth / COLS));
-            cellSize = Math.max(18, Math.min(36, cellSize));
+            // Compute optimal cell size so board + left/right HUD always fit inside 100dvh without scrolling
+            const availableHeight = vh - headerH - mobileH - 24;
+            const maxBoardWidth = vw < 640 ? (vw - 216) : (vw - 410);
+
+            cellSize = Math.floor(Math.min(availableHeight / VISIBLE_ROWS, Math.max(160, maxBoardWidth) / COLS));
+            cellSize = Math.max(15, Math.min(36, cellSize));
 
             const cssW = cellSize * COLS;
             const cssH = cellSize * VISIBLE_ROWS;
@@ -1604,62 +1609,67 @@
             boardCanvas.width = Math.floor(cssW * dpr);
             boardCanvas.height = Math.floor(cssH * dpr);
             boardCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Match side panels height cleanly to board height
+            const arenaCols = document.getElementById('arena-columns');
+            if (arenaCols) {
+                arenaCols.style.height = `${cssH + 4}px`;
+            }
+
+            // Adjust Next 5 canvas height proportionally on smaller screens
+            const nextH = Math.max(180, Math.min(270, Math.floor(cssH * 0.44)));
+            if (nextCanvas.height !== nextH) {
+                nextCanvas.height = nextH;
+            }
         }
 
         window.addEventListener('resize', resizeCanvases);
 
-        function drawMino(ctx, x, y, size, type, alpha = 1.0, isGhost = false) {
-            const palette = PIECE_COLORS[type];
-            if (!palette) return;
+        function drawMino(ctx, px, py, size, type, alpha = 1.0, isGhost = false) {
+            const colors = PIECE_COLORS[type];
+            if (!colors) return;
 
             ctx.save();
             ctx.globalAlpha = alpha;
 
             if (isGhost) {
-                ctx.strokeStyle = palette.fill;
-                ctx.lineWidth = 2;
-                ctx.fillStyle = palette.fill + '22';
-                const pad = 1.5;
-                ctx.beginPath();
-                ctx.roundRect(x + pad, y + pad, size - pad * 2, size - pad * 2, 4);
-                ctx.fill();
-                ctx.stroke();
+                ctx.strokeStyle = colors.fill;
+                ctx.lineWidth = 1.8;
+                ctx.fillStyle = colors.fill + '22';
+                ctx.fillRect(px + 1.5, py + 1.5, size - 3, size - 3);
+                ctx.strokeRect(px + 1.5, py + 1.5, size - 3, size - 3);
                 ctx.restore();
                 return;
             }
 
             // Base block fill
-            ctx.fillStyle = palette.fill;
-            ctx.fillRect(x + 0.5, y + 0.5, size - 1, size - 1);
+            ctx.fillStyle = colors.fill;
+            ctx.fillRect(px + 0.5, py + 0.5, size - 1, size - 1);
 
-            // Top & Left bevel highlight
-            const bevel = Math.max(2, size * 0.13);
-            ctx.fillStyle = palette.light;
+            // Top/Left bevel highlight
+            const bevel = Math.max(2, Math.floor(size * 0.13));
+            ctx.fillStyle = colors.light;
             ctx.beginPath();
-            ctx.moveTo(x + 0.5, y + 0.5);
-            ctx.lineTo(x + size - 0.5, y + 0.5);
-            ctx.lineTo(x + size - bevel, y + bevel);
-            ctx.lineTo(x + bevel, y + bevel);
-            ctx.lineTo(x + bevel, y + size - bevel);
-            ctx.lineTo(x + 0.5, y + size - 0.5);
+            ctx.moveTo(px + 0.5, py + 0.5);
+            ctx.lineTo(px + size - 0.5, py + 0.5);
+            ctx.lineTo(px + size - 0.5 - bevel, py + 0.5 + bevel);
+            ctx.lineTo(px + 0.5 + bevel, py + 0.5 + bevel);
+            ctx.lineTo(px + 0.5 + bevel, py + size - 0.5 - bevel);
+            ctx.lineTo(px + 0.5, py + size - 0.5);
             ctx.closePath();
             ctx.fill();
 
-            // Bottom & Right shadow bevel
-            ctx.fillStyle = palette.dark;
+            // Bottom/Right shadow bevel
+            ctx.fillStyle = colors.dark;
             ctx.beginPath();
-            ctx.moveTo(x + size - 0.5, y + size - 0.5);
-            ctx.lineTo(x + 0.5, y + size - 0.5);
-            ctx.lineTo(x + bevel, y + size - bevel);
-            ctx.lineTo(x + size - bevel, y + size - bevel);
-            ctx.lineTo(x + size - bevel, y + bevel);
-            ctx.lineTo(x + size - 0.5, y + 0.5);
+            ctx.moveTo(px + size - 0.5, py + size - 0.5);
+            ctx.lineTo(px + 0.5, py + size - 0.5);
+            ctx.lineTo(px + 0.5 + bevel, py + size - 0.5 - bevel);
+            ctx.lineTo(px + size - 0.5 - bevel, py + size - 0.5 - bevel);
+            ctx.lineTo(px + size - 0.5 - bevel, py + 0.5 + bevel);
+            ctx.lineTo(px + size - 0.5, py + 0.5);
             ctx.closePath();
             ctx.fill();
-
-            // Subtle inner gloss
-            ctx.fillStyle = 'rgba(255,255,255,0.08)';
-            ctx.fillRect(x + bevel, y + bevel, size - bevel * 2, (size - bevel * 2) * 0.45);
 
             ctx.restore();
         }
@@ -1667,68 +1677,88 @@
         function renderBoard() {
             const w = cellSize * COLS;
             const h = cellSize * VISIBLE_ROWS;
+            boardCtx.clearRect(0, 0, w, h);
 
-            // Clear background
-            boardCtx.fillStyle = '#09090d';
-            boardCtx.fillRect(0, 0, w, h);
-
-            // Subtle Grid Lines
+            // Subtle Playfield Grid Lines
             boardCtx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
             boardCtx.lineWidth = 1;
-            boardCtx.beginPath();
             for (let c = 1; c < COLS; c++) {
+                boardCtx.beginPath();
                 boardCtx.moveTo(c * cellSize, 0);
                 boardCtx.lineTo(c * cellSize, h);
+                boardCtx.stroke();
             }
             for (let r = 1; r < VISIBLE_ROWS; r++) {
+                boardCtx.beginPath();
                 boardCtx.moveTo(0, r * cellSize);
                 boardCtx.lineTo(w, r * cellSize);
+                boardCtx.stroke();
             }
-            boardCtx.stroke();
 
-            // Render Locked Matrix (rows BUFFER_ROWS .. TOTAL_ROWS - 1)
+            // Hide board blocks while paused or on menu screen
+            if (state.status === 'PAUSED' || state.status === 'MENU') return;
+
+            // Danger Skyline Warning (if stack reaches top 4 rows)
+            let danger = false;
+            for (let r = BUFFER_ROWS; r < BUFFER_ROWS + 4; r++) {
+                if (state.grid[r] && state.grid[r].some(cell => cell !== null)) {
+                    danger = true;
+                    break;
+                }
+            }
+            if (danger) {
+                boardCtx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+                boardCtx.lineWidth = 2;
+                boardCtx.setLineDash([6, 4]);
+                boardCtx.beginPath();
+                boardCtx.moveTo(0, 2);
+                boardCtx.lineTo(w, 2);
+                boardCtx.stroke();
+                boardCtx.setLineDash([]);
+            }
+
+            // Render Locked Matrix Blocks
             for (let r = BUFFER_ROWS; r < TOTAL_ROWS; r++) {
                 const visR = r - BUFFER_ROWS;
                 for (let c = 0; c < COLS; c++) {
-                    const cellType = state.grid[r][c];
-                    if (cellType) {
-                        drawMino(boardCtx, c * cellSize, visR * cellSize, cellSize, cellType);
+                    const type = state.grid[r][c];
+                    if (type) {
+                        drawMino(boardCtx, c * cellSize, visR * cellSize, cellSize, type, 1.0);
                     }
                 }
             }
 
-            // Lock Flash White Overlay
+            // Render Lock Flash Effect
             if (state.lockFlashTimer > 0) {
-                boardCtx.fillStyle = `rgba(255, 255, 255, ${(state.lockFlashTimer / 0.14) * 0.45})`;
-                for (const [cx, cy] of state.lockedCellsFlash) {
-                    if (cy >= BUFFER_ROWS) {
-                        boardCtx.fillRect(cx * cellSize, (cy - BUFFER_ROWS) * cellSize, cellSize, cellSize);
+                const flashAlpha = (state.lockFlashTimer / 0.14) * 0.55;
+                boardCtx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
+                for (const [fc, fr] of state.lockedCellsFlash) {
+                    if (fr >= BUFFER_ROWS) {
+                        boardCtx.fillRect(fc * cellSize, (fr - BUFFER_ROWS) * cellSize, cellSize, cellSize);
                     }
                 }
             }
 
-            // Render Ghost & Active Piece
-            if (state.active && state.status !== 'GAMEOVER') {
-                const p = state.active;
-                const ghostY = getGhostY();
-
-                // Ghost Piece
-                if (ghostY !== p.y) {
-                    const ghostCells = getCells(p.type, p.rot, p.x, ghostY);
-                    for (const [cx, cy] of ghostCells) {
-                        if (cy >= BUFFER_ROWS) {
-                            drawMino(boardCtx, cx * cellSize, (cy - BUFFER_ROWS) * cellSize, cellSize, p.type, 0.65, true);
+            // Render Ghost Piece & Active Piece
+            const p = state.active;
+            if (p && (state.status === 'PLAYING' || state.status === 'COUNTDOWN')) {
+                const gy = getGhostY();
+                if (gy > p.y) {
+                    const ghostCells = getCells(p.type, p.rot, p.x, gy);
+                    for (const [gx, gyCell] of ghostCells) {
+                        if (gyCell >= BUFFER_ROWS) {
+                            drawMino(boardCtx, gx * cellSize, (gyCell - BUFFER_ROWS) * cellSize, cellSize, p.type, 0.85, true);
                         }
                     }
                 }
 
-                // Active Piece (dims slightly as lock timer progresses)
-                const lockProgress = Math.min(1, p.lockTimer / 500);
-                const activeAlpha = 1.0 - lockProgress * 0.25;
+                // Active Piece (slightly dims as lock delay approaches 500ms)
+                const lockRatio = Math.min(1, p.lockTimer / 500);
+                const activeAlpha = 1.0 - lockRatio * 0.25;
                 const activeCells = getCells(p.type, p.rot, p.x, p.y);
-                for (const [cx, cy] of activeCells) {
-                    if (cy >= BUFFER_ROWS - 1) {
-                        drawMino(boardCtx, cx * cellSize, (cy - BUFFER_ROWS) * cellSize, cellSize, p.type, activeAlpha, false);
+                for (const [ax, ay] of activeCells) {
+                    if (ay >= BUFFER_ROWS) {
+                        drawMino(boardCtx, ax * cellSize, (ay - BUFFER_ROWS) * cellSize, cellSize, p.type, activeAlpha, false);
                     }
                 }
             }
@@ -1853,11 +1883,11 @@
 
             if (state.status !== 'PLAYING') return;
 
-            const allGameKeys = [
-                ...keybinds.moveLeft, ...keybinds.moveRight, ...keybinds.softDrop,
-                ...keybinds.hardDrop, ...keybinds.rotateCW, ...keybinds.rotateCCW,
-                ...keybinds.rotate180, ...keybinds.hold
-            ];
+            const allGameKeys = [].concat(
+                keybinds.moveLeft, keybinds.moveRight, keybinds.softDrop,
+                keybinds.hardDrop, keybinds.rotateCW, keybinds.rotateCCW,
+                keybinds.rotate180, keybinds.hold
+            );
             if (allGameKeys.includes(e.code)) {
                 e.preventDefault();
             }
@@ -2277,7 +2307,9 @@
         window.onload = function () {
             resizeCanvases();
             syncControlsGuide();
-            resetGame('40L');
+            state.grid = createEmptyGrid();
+            document.getElementById('stat-best').textContent = loadPersonalBest(state.mode);
+            openMainMenu();
             lastFrameTime = performance.now();
             requestAnimationFrame(gameLoop);
         };
