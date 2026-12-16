@@ -355,17 +355,17 @@
                 </div>
 
                 <!-- Compact Keybind Reference (Desktop) -->
-                <div class="hidden sm:flex flex-col gap-1.5 bg-[#13131a]/90 border border-white/10 rounded-xl p-3 text-[11px] text-slate-400 shadow-lg mt-3">
+                <div id="controls-guide" class="hidden sm:flex flex-col gap-1.5 bg-[#13131a]/90 border border-white/10 rounded-xl p-3 text-[11px] text-slate-400 shadow-lg mt-3">
                     <div class="text-[10px] font-extrabold tracking-wider text-slate-300 mb-0.5">CONTROLS</div>
-                    <div class="flex justify-between"><span>양옆 이동</span><span class="font-mono-num text-slate-200">← / →</span></div>
-                    <div class="flex justify-between"><span>아래 이동</span><span class="font-mono-num text-slate-200">↓</span></div>
-                    <div class="flex justify-between"><span>하드 드롭</span><span class="font-mono-num text-slate-200">SPACE</span></div>
-                    <div class="flex justify-between"><span>시계 회전</span><span class="font-mono-num text-slate-200">↑</span></div>
-                    <div class="flex justify-between"><span>반시계 회전</span><span class="font-mono-num text-slate-200">X / Z / CTRL</span></div>
-                    <div class="flex justify-between"><span>180° 회전</span><span class="font-mono-num text-slate-200">A</span></div>
-                    <div class="flex justify-between"><span>홀드</span><span class="font-mono-num text-slate-200">C / SHIFT</span></div>
-                    <div class="flex justify-between"><span>일시정지</span><span class="font-mono-num text-amber-300">ESC / P</span></div>
-                    <div class="flex justify-between"><span>재시작</span><span class="font-mono-num text-slate-200">R</span></div>
+                    <div class="flex justify-between"><span>양옆 이동</span><span id="guide-move" class="font-mono-num text-slate-200">← / →</span></div>
+                    <div class="flex justify-between"><span>아래 이동</span><span id="guide-softDrop" class="font-mono-num text-slate-200">↓</span></div>
+                    <div class="flex justify-between"><span>하드 드롭</span><span id="guide-hardDrop" class="font-mono-num text-slate-200">SPACE</span></div>
+                    <div class="flex justify-between"><span>시계 회전</span><span id="guide-rotateCW" class="font-mono-num text-slate-200">↑</span></div>
+                    <div class="flex justify-between"><span>반시계 회전</span><span id="guide-rotateCCW" class="font-mono-num text-slate-200">X / Z</span></div>
+                    <div class="flex justify-between"><span>180° 회전</span><span id="guide-rotate180" class="font-mono-num text-slate-200">A</span></div>
+                    <div class="flex justify-between"><span>홀드</span><span id="guide-hold" class="font-mono-num text-slate-200">C / SHIFT</span></div>
+                    <div class="flex justify-between"><span>일시정지</span><span id="guide-pause" class="font-mono-num text-amber-300">ESC / P</span></div>
+                    <div class="flex justify-between"><span>재시작</span><span id="guide-restart" class="font-mono-num text-slate-200">R</span></div>
                 </div>
             </div>
 
@@ -383,13 +383,13 @@
         </div>
     </main>
 
-    <!-- Handling Settings Modal -->
+    <!-- Handling & Keybind Settings Modal -->
     <div id="settings-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-[#15151f] border border-white/15 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
-            <div class="px-5 py-4 bg-[#1c1c28] border-b border-white/10 flex items-center justify-between">
+        <div class="bg-[#15151f] border border-white/15 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 bg-[#1c1c28] border-b border-white/10 flex items-center justify-between shrink-0">
                 <div>
-                    <h3 class="text-base font-extrabold text-white">이동 감도 설정 (HANDLING)</h3>
-                    <p class="text-xs text-slate-400">양옆(←/→) 및 아래(↓) 이동 반응 속도 조절</p>
+                    <h3 class="text-base font-extrabold text-white">조작 설정 (감도 & 키 변경)</h3>
+                    <p class="text-[11px] text-emerald-400 font-semibold mt-0.5">● 모든 변경사항은 브라우저에 자동 저장됩니다</p>
                 </div>
                 <button id="btn-close-settings" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -398,15 +398,26 @@
                 </button>
             </div>
 
-            <div class="p-5 space-y-5">
+            <!-- Settings Tabs -->
+            <div class="px-5 pt-3 bg-[#181824] border-b border-white/10 flex gap-2 shrink-0">
+                <button id="tab-handling" class="px-3.5 py-2 text-xs font-extrabold border-b-2 border-violet-500 text-white transition-colors">
+                    이동 감도 (DAS/ARR/SDF)
+                </button>
+                <button id="tab-keybinds" class="px-3.5 py-2 text-xs font-extrabold border-b-2 border-transparent text-slate-400 hover:text-white transition-colors">
+                    키 설정 (KEYBINDS)
+                </button>
+            </div>
+
+            <!-- Panel 1: Handling -->
+            <div id="panel-handling" class="p-5 space-y-5 overflow-y-auto">
                 <!-- DAS -->
                 <div>
                     <div class="flex justify-between items-center mb-1.5">
                         <label class="text-xs font-extrabold text-slate-200">양옆 첫 반응 지연 (DAS)</label>
-                        <span id="val-das" class="text-xs font-mono-num font-bold text-violet-400 bg-violet-500/15 px-2 py-0.5 rounded">133 ms (8.0F)</span>
+                        <span id="val-das" class="text-xs font-mono-num font-bold text-violet-400 bg-violet-500/15 px-2 py-0.5 rounded">167 ms (10.0F)</span>
                     </div>
-                    <input type="range" id="input-das" min="10" max="300" step="1" value="133" class="w-full">
-                    <p class="text-[11px] text-slate-400 mt-1">← / → 키를 꾹 눌렀을 때 연속 이동이 시작되기까지의 대기 시간입니다. (낮을수록 즉각 반응)</p>
+                    <input type="range" id="input-das" min="10" max="300" step="1" value="167" class="w-full">
+                    <p class="text-[11px] text-slate-400 mt-1">좌/우 키를 꾹 눌렀을 때 연속 이동이 시작되기까지의 대기 시간입니다. (낮을수록 즉각 반응)</p>
                 </div>
 
                 <!-- ARR -->
@@ -416,7 +427,7 @@
                         <span id="val-arr" class="text-xs font-mono-num font-bold text-cyan-400 bg-cyan-500/15 px-2 py-0.5 rounded">10 ms (0.6F)</span>
                     </div>
                     <input type="range" id="input-arr" min="0" max="100" step="1" value="10" class="w-full">
-                    <p class="text-[11px] text-slate-400 mt-1">← / → 연속 이동 시 한 칸씩 움직이는 간격입니다. (0ms = 벽 끝까지 순간이동)</p>
+                    <p class="text-[11px] text-slate-400 mt-1">좌/우 연속 이동 시 한 칸씩 움직이는 간격입니다. (0ms = 벽 끝까지 순간이동)</p>
                 </div>
 
                 <!-- SDF -->
@@ -426,13 +437,13 @@
                         <span id="val-sdf" class="text-xs font-mono-num font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded">20x</span>
                     </div>
                     <input type="range" id="input-sdf" min="5" max="41" step="1" value="20" class="w-full">
-                    <p class="text-[11px] text-slate-400 mt-1">↓ 키를 누를 때 아래로 떨어지는 속도입니다. (최대치 41 = ∞ 즉시 바닥으로)</p>
+                    <p class="text-[11px] text-slate-400 mt-1">아래 키를 누를 때 떨어지는 속도입니다. (최대치 41 = ∞ 즉시 바닥으로)</p>
                 </div>
 
                 <!-- Live Handling Test Strip inside Modal -->
                 <div class="bg-[#0e0e15] border border-white/10 rounded-xl p-3">
                     <div class="flex justify-between items-center mb-1.5">
-                        <span class="text-[10px] font-extrabold tracking-wider text-violet-300">실시간 감도 테스트 (여기서 ← / → 키를 눌러보세요)</span>
+                        <span class="text-[10px] font-extrabold tracking-wider text-violet-300">실시간 감도 테스트 (설정된 좌/우 키를 눌러보세요)</span>
                         <span id="test-pos-label" class="text-[10px] font-mono-num text-slate-400">5 / 10</span>
                     </div>
                     <div class="grid grid-cols-10 gap-1 h-5 bg-[#171722] p-1 rounded-lg" id="handling-test-track">
@@ -441,10 +452,37 @@
                 </div>
             </div>
 
-            <div class="px-5 py-3.5 bg-[#1c1c28] border-t border-white/10 flex justify-end">
+            <!-- Panel 2: Keybinds -->
+            <div id="panel-keybinds" class="hidden p-5 space-y-2 overflow-y-auto">
+                <p class="text-[11px] text-slate-400 mb-3">변경할 동작의 키 버튼을 클릭한 뒤, 원하는 키보드 키를 누르세요. (우측 <span class="text-slate-200 font-bold">+</span> 버튼으로 보조 키 추가 가능)</p>
+                <div id="keybind-list" class="space-y-2">
+                    <!-- Dynamic keybind rows injected by JS -->
+                </div>
+            </div>
+
+            <!-- Footer with Reset & Export/Import -->
+            <div class="px-5 py-3.5 bg-[#1c1c28] border-t border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-1.5">
+                    <button id="btn-reset-settings" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold transition-colors">
+                        기본값 초기화
+                    </button>
+                    <button id="btn-export-settings" title="현재 감도/키 설정을 텍스트 코드로 복사" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold transition-colors">
+                        설정 복사
+                    </button>
+                    <button id="btn-import-settings" title="복사한 설정 코드 붙여넣기" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold transition-colors">
+                        불러오기
+                    </button>
+                </div>
                 <button id="btn-save-settings" class="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-extrabold tracking-wide transition-colors">
                     확인 및 닫기
                 </button>
+            </div>
+
+            <!-- Toast / Import Box inside Modal -->
+            <div id="settings-toast" class="hidden px-5 py-2.5 bg-emerald-500/20 border-t border-emerald-500/30 text-emerald-300 text-xs font-bold text-center"></div>
+            <div id="import-box" class="hidden px-5 py-3 bg-[#111118] border-t border-white/10 flex gap-2">
+                <input type="text" id="import-code-input" placeholder="여기에 설정 코드를 붙여넣으세요..." class="flex-1 bg-[#1b1b26] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-violet-500">
+                <button id="btn-apply-import" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">적용</button>
             </div>
         </div>
     </div>
@@ -644,43 +682,97 @@
 
         // --- 3. GAME STATE & HANDLING CONFIG ---
         const DEFAULT_HANDLING = {
-            das: 133, // ms
+            das: 167, // ms
             arr: 10,  // ms
             sdf: 20   // multiplier (41 = Infinity)
         };
 
+        const DEFAULT_KEYBINDS = {
+            moveLeft: ['ArrowLeft'],
+            moveRight: ['ArrowRight'],
+            softDrop: ['ArrowDown'],
+            hardDrop: ['Space'],
+            rotateCW: ['ArrowUp'],
+            rotateCCW: ['KeyX', 'KeyZ', 'ControlLeft'],
+            rotate180: ['KeyA'],
+            hold: ['KeyC', 'ShiftLeft'],
+            pause: ['Escape', 'KeyP'],
+            restart: ['KeyR']
+        };
+
+        const KEYBIND_LABELS = [
+            { action: 'moveLeft', label: '왼쪽 이동' },
+            { action: 'moveRight', label: '오른쪽 이동' },
+            { action: 'softDrop', label: '아래 이동 (소프트 드롭)' },
+            { action: 'hardDrop', label: '하드 드롭 (즉시 낙하)' },
+            { action: 'rotateCW', label: '시계 방향 회전' },
+            { action: 'rotateCCW', label: '반시계 방향 회전' },
+            { action: 'rotate180', label: '180° 회전' },
+            { action: 'hold', label: '홀드 (HOLD)' },
+            { action: 'pause', label: '일시정지' },
+            { action: 'restart', label: '다시 시작' }
+        ];
+
         let handling = JSON.parse(localStorage.getItem('tetrio_solo_handling')) || { ...DEFAULT_HANDLING };
+        let keybinds = JSON.parse(localStorage.getItem('tetrio_solo_keybinds')) || JSON.parse(JSON.stringify(DEFAULT_KEYBINDS));
+        let listeningBind = null; // { action, index }
+
+        function formatKeyCode(code) {
+            const map = {
+                ArrowLeft: '←',
+                ArrowRight: '→',
+                ArrowUp: '↑',
+                ArrowDown: '↓',
+                Space: 'SPACE',
+                Escape: 'ESC',
+                ShiftLeft: 'L-SHIFT',
+                ShiftRight: 'R-SHIFT',
+                ControlLeft: 'L-CTRL',
+                ControlRight: 'R-CTRL',
+                AltLeft: 'L-ALT',
+                AltRight: 'R-ALT',
+                Enter: 'ENTER',
+                Backspace: 'BACKSPACE',
+                Tab: 'TAB'
+            };
+            if (map[code]) return map[code];
+            if (code.startsWith('Key')) return code.slice(3);
+            if (code.startsWith('Digit')) return code.slice(5);
+            if (code.startsWith('Numpad')) return 'NUM ' + code.slice(6);
+            return code.toUpperCase();
+        }
+
+        function saveAllSettings() {
+            localStorage.setItem('tetrio_solo_handling', JSON.stringify(handling));
+            localStorage.setItem('tetrio_solo_keybinds', JSON.stringify(keybinds));
+            syncControlsGuide();
+        }
+
+        function syncControlsGuide() {
+            const fmtList = (arr) => (arr && arr.length ? arr.map(formatKeyCode).join(' / ') : '없음');
+            const moveLeftStr = keybinds.moveLeft.map(formatKeyCode).join(',');
+            const moveRightStr = keybinds.moveRight.map(formatKeyCode).join(',');
+            const elMove = document.getElementById('guide-move');
+            if (elMove) elMove.textContent = `${moveLeftStr || '-'} / ${moveRightStr || '-'}`;
+
+            ['softDrop', 'hardDrop', 'rotateCW', 'rotateCCW', 'rotate180', 'hold', 'pause', 'restart'].forEach(act => {
+                const el = document.getElementById(`guide-${act}`);
+                if (el) el.textContent = fmtList(keybinds[act]);
+            });
+        }
 
         const state = {
             mode: '40L', // '40L' | 'BLITZ' | 'ZEN'
             status: 'COUNTDOWN', // 'MENU' | 'COUNTDOWN' | 'PLAYING' | 'PAUSED' | 'FINISHED' | 'GAMEOVER'
-            countdownTimer: 1.8, // seconds
-            lastCountdownSec: 4,
-            isResumeCountdown: false,
-
-            board: [],
+            pausedFrom: 'PLAYING',
+            grid: [],
             bag: [],
             nextQueue: [],
             holdPiece: null,
             canHold: true,
-
-            active: null, // { type, x, y, rot }
-            lastMoveWasRotation: false,
-            lastKickIndex: 0,
-
-            // Lock delay
-            lockTimer: 0,
-            lockResets: 0,
-            lowestY: 0,
-
-            // Gravity accumulator
-            gravityAcc: 0,
-
-            // Metrics & Scoring
-            elapsedMs: 0,
-            blitzDurationMs: 120000, // 2 minutes
+            active: null, // { type, rot, x, y, lockTimer, lockResets, lowestY, lastMoveWasRotate, lastKickIndex }
             linesCleared: 0,
-            piecesPlaced: 0,
+            piecesLocked: 0,
             score: 0,
             level: 1,
             zenLevel: 1,
@@ -688,18 +780,17 @@
             zenAutoGravity: localStorage.getItem('tetrio_solo_zen_auto') === 'true',
             combo: -1,
             maxCombo: 0,
-            b2b: false,
-            quadCount: 0,
-            tSpinCount: 0,
-
-            // Visual effects
-            lineClearFlash: [], // { y, timer }
-            particles: [],
-            shakeX: 0,
-            shakeY: 0
+            b2b: -1,
+            quads: 0,
+            tSpins: 0,
+            elapsedMs: 0,
+            blitzTimeLeftMs: 120000,
+            countdownTimer: 3,
+            gravityAcc: 0,
+            lockFlashTimer: 0,
+            lockedCellsFlash: []
         };
 
-        // Input state for frame-accurate DAS/ARR/SDF
         const input = {
             left: false,
             right: false,
@@ -710,1003 +801,26 @@
             dasCharged: false
         };
 
-        // --- 4. DOM ELEMENTS ---
-        const boardCanvas = document.getElementById('board-canvas');
-        const boardCtx = boardCanvas.getContext('2d');
-        const boardWrapper = document.getElementById('board-wrapper');
-
-        const holdCanvas = document.getElementById('hold-canvas');
-        const holdCtx = holdCanvas.getContext('2d');
-
-        const nextCanvas = document.getElementById('next-canvas');
-        const nextCtx = nextCanvas.getContext('2d');
-
-        let cellSize = 30;
-
-        function resizeCanvases() {
-            // Calculate optimal cell size based on viewport height & width
-            const availH = window.innerHeight - 155;
-            const availW = window.innerWidth - 230;
-            const targetCell = Math.floor(Math.min(availH / VISIBLE_ROWS, Math.max(availW / COLS, 18)));
-            cellSize = Math.max(18, Math.min(34, targetCell));
-
-            const dpr = window.devicePixelRatio || 1;
-            const w = COLS * cellSize;
-            const h = VISIBLE_ROWS * cellSize;
-
-            boardCanvas.style.width = `${w}px`;
-            boardCanvas.style.height = `${h}px`;
-            boardCanvas.width = w * dpr;
-            boardCanvas.height = h * dpr;
-            boardCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-            // Hold canvas
-            holdCanvas.width = 120 * dpr;
-            holdCanvas.height = 72 * dpr;
-            holdCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-            // Next canvas
-            nextCanvas.width = 120 * dpr;
-            nextCanvas.height = 330 * dpr;
-            nextCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-
-        window.addEventListener('resize', resizeCanvases);
-
-        // --- 5. CORE GAME LOGIC ---
-        function createEmptyBoard() {
-            return Array.from({ length: TOTAL_ROWS }, () => Array(COLS).fill(null));
-        }
-
-        function refillBag() {
-            const pieces = ['I', 'J', 'L', 'O', 'S', 'T', 'Z'];
-            // Fisher-Yates shuffle
-            for (let i = pieces.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
-            }
-            state.bag.push(...pieces);
-        }
-
-        function ensureQueue() {
-            while (state.bag.length < 14) {
-                refillBag();
-            }
-            while (state.nextQueue.length < 5) {
-                state.nextQueue.push(state.bag.shift());
-            }
-        }
-
-        function isValidPosition(type, x, y, rot) {
-            const blocks = SHAPES[type][rot];
-            for (const [bx, by] of blocks) {
-                const nx = x + bx;
-                const ny = y + by;
-                if (nx < 0 || nx >= COLS || ny >= TOTAL_ROWS) return false;
-                if (ny >= 0 && state.board[ny][nx] !== null) return false;
-            }
-            return true;
-        }
-
-        function spawnPiece(forcedType = null) {
-            ensureQueue();
-            const type = forcedType || state.nextQueue.shift();
-            ensureQueue();
-
-            const spawnX = 3;
-            const spawnY = BUFFER_ROWS - 2; // Just above visible grid (rows 18-19)
-            state.active = {
-                type,
-                x: spawnX,
-                y: spawnY,
-                rot: 0
-            };
-            state.lastMoveWasRotation = false;
-            state.lastKickIndex = 0;
-            state.lockTimer = 0;
-            state.lockResets = 0;
-            state.gravityAcc = 0;
-
-            // If blocked immediately at spawn, nudge up 1 row; if still blocked -> Top Out
-            if (!isValidPosition(type, state.active.x, state.active.y, 0)) {
-                state.active.y -= 1;
-                if (!isValidPosition(type, state.active.x, state.active.y, 0)) {
-                    handleTopOut();
-                    return;
-                }
-            }
-            state.lowestY = state.active.y;
-        }
-
-        function handleTopOut() {
-            if (state.mode === 'ZEN') {
-                // In Zen mode, clear board gracefully and continue
-                state.board = createEmptyBoard();
-                addCallout('BOARD RESET', 'text-violet-300');
-                spawnPiece();
-                return;
-            }
-            state.status = 'GAMEOVER';
-            sfx.gameOver();
-            showResultScreen(false);
-        }
-
-        function holdCurrentPiece() {
-            if (state.status !== 'PLAYING' || !state.canHold || !state.active) return;
-            sfx.hold();
-            const currentType = state.active.type;
-            state.canHold = false;
-
-            if (state.holdPiece === null) {
-                state.holdPiece = currentType;
-                spawnPiece();
-            } else {
-                const temp = state.holdPiece;
-                state.holdPiece = currentType;
-                spawnPiece(temp);
-            }
-        }
-
-        function moveHorizontal(dx) {
-            if (!state.active) return false;
-            const nx = state.active.x + dx;
-            if (isValidPosition(state.active.type, nx, state.active.y, state.active.rot)) {
-                state.active.x = nx;
-                state.lastMoveWasRotation = false;
-                registerLockReset();
-                return true;
-            }
-            return false;
-        }
-
-        function rotatePiece(dir) {
-            // dir: 1 = CW, -1 = CCW, 2 = 180
-            if (!state.active || state.status !== 'PLAYING') return false;
-            const { type, x, y, rot } = state.active;
-            if (type === 'O') {
-                sfx.rotate(false);
-                return true;
-            }
-
-            const newRot = (rot + dir + 4) % 4;
-            const key = `${rot}->${newRot}`;
-            const kicks = type === 'I' ? KICKS_I[key] : KICKS_JLSTZ[key];
-
-            for (let i = 0; i < kicks.length; i++) {
-                const [kx, ky] = kicks[i];
-                if (isValidPosition(type, x + kx, y + ky, newRot)) {
-                    state.active.x = x + kx;
-                    state.active.y = y + ky;
-                    state.active.rot = newRot;
-                    state.lastMoveWasRotation = true;
-                    state.lastKickIndex = i;
-                    registerLockReset();
-
-                    const tSpinCheck = checkTSpin();
-                    sfx.rotate(tSpinCheck !== 'NONE');
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        function registerLockReset() {
-            if (state.lockResets < 15) {
-                state.lockTimer = 0;
-                state.lockResets++;
-            }
-        }
-
-        function isGrounded() {
-            if (!state.active) return false;
-            return !isValidPosition(state.active.type, state.active.x, state.active.y + 1, state.active.rot);
-        }
-
-        function getGhostY() {
-            if (!state.active) return 0;
-            let gy = state.active.y;
-            while (isValidPosition(state.active.type, state.active.x, gy + 1, state.active.rot)) {
-                gy++;
-            }
-            return gy;
-        }
-
-        // 3-Corner T-Spin Detection (Guideline Standard)
-        function checkTSpin() {
-            if (!state.active || state.active.type !== 'T' || !state.lastMoveWasRotation) {
-                return 'NONE';
-            }
-            const { x, y, rot } = state.active;
-            // 4 corners around the 3x3 T bounding box center (x+1, y+1)
-            const corners = [
-                [x, y],         // Top-Left (0)
-                [x + 2, y],     // Top-Right (1)
-                [x + 2, y + 2], // Bottom-Right (2)
-                [x, y + 2]      // Bottom-Left (3)
-            ];
-
-            const occupied = corners.map(([cx, cy]) => {
-                if (cx < 0 || cx >= COLS || cy >= TOTAL_ROWS) return true;
-                if (cy < 0) return false;
-                return state.board[cy][cx] !== null;
-            });
-
-            const count = occupied.filter(Boolean).length;
-            if (count < 3) return 'NONE';
-
-            // Front corners based on rotation state
-            const frontIndices = {
-                0: [0, 1],
-                1: [1, 2],
-                2: [2, 3],
-                3: [3, 0]
-            }[rot];
-
-            const frontCount = (occupied[frontIndices[0]] ? 1 : 0) + (occupied[frontIndices[1]] ? 1 : 0);
-            if (frontCount === 2 || state.lastKickIndex === 4) {
-                return 'FULL';
-            }
-            return 'MINI';
-        }
-
-        function hardDrop() {
-            if (!state.active || state.status !== 'PLAYING') return;
-            const gy = getGhostY();
-            const droppedRows = gy - state.active.y;
-            state.score += droppedRows * 2;
-            state.active.y = gy;
-
-            sfx.hardDrop();
-            triggerShake(0, 4.5);
-            spawnDropParticles(state.active);
-            lockPiece();
-        }
-
-        function lockPiece() {
-            if (!state.active) return;
-            const { type, x, y, rot } = state.active;
-            const tSpinType = checkTSpin();
-
-            // Check if entire piece locked completely above visible area (Lock Out)
-            let anyVisible = false;
-            for (const [bx, by] of SHAPES[type][rot]) {
-                const ny = y + by;
-                const nx = x + bx;
-                if (ny >= BUFFER_ROWS) anyVisible = true;
-                if (ny >= 0 && ny < TOTAL_ROWS && nx >= 0 && nx < COLS) {
-                    state.board[ny][nx] = type;
-                }
-            }
-
-            state.piecesPlaced++;
-            state.canHold = true;
-
-            if (!anyVisible) {
-                handleTopOut();
-                return;
-            }
-
-            // Check line clears
-            const clearedRows = [];
-            for (let r = 0; r < TOTAL_ROWS; r++) {
-                if (state.board[r].every(cell => cell !== null)) {
-                    clearedRows.push(r);
-                }
-            }
-
-            const lines = clearedRows.length;
-            if (lines > 0) {
-                // Remove cleared rows and prepend empty rows
-                for (const r of clearedRows) {
-                    state.board.splice(r, 1);
-                    state.board.unshift(Array(COLS).fill(null));
-                    if (r >= BUFFER_ROWS) {
-                        state.lineClearFlash.push({ y: r - BUFFER_ROWS, timer: 0.22 });
-                    }
-                }
-
-                state.linesCleared += lines;
-                state.combo++;
-                if (state.combo > state.maxCombo) state.maxCombo = state.combo;
-
-                // Determine if "Difficult" clear (Quad or T-Spin) for Back-to-Back
-                const isDifficult = lines === 4 || tSpinType !== 'NONE';
-                const wasB2B = state.b2b;
-                if (isDifficult) {
-                    state.b2b = true;
-                } else {
-                    state.b2b = false;
-                }
-
-                // Check All Clear (Perfect Clear)
-                const isAllClear = state.board.every(row => row.every(cell => cell === null));
-
-                // Scoring (Guideline-inspired)
-                let basePoints = 0;
-                let titleText = '';
-                let titleColor = 'text-white';
-
-                if (tSpinType === 'FULL') {
-                    state.tSpinCount++;
-                    const tNames = ['', 'T-SPIN SINGLE', 'T-SPIN DOUBLE', 'T-SPIN TRIPLE'];
-                    const tScores = [400, 800, 1200, 1600];
-                    basePoints = tScores[lines];
-                    titleText = tNames[lines];
-                    titleColor = 'text-fuchsia-400';
-                } else if (tSpinType === 'MINI') {
-                    state.tSpinCount++;
-                    const mNames = ['MINI T-SPIN', 'MINI T-SPIN SINGLE', 'MINI T-SPIN DOUBLE'];
-                    const mScores = [100, 200, 400];
-                    basePoints = mScores[lines] || 200;
-                    titleText = mNames[lines] || 'MINI T-SPIN';
-                    titleColor = 'text-purple-300';
-                } else {
-                    const names = ['', 'SINGLE', 'DOUBLE', 'TRIPLE', 'QUAD'];
-                    const scores = [0, 100, 300, 500, 800];
-                    basePoints = scores[lines];
-                    titleText = names[lines];
-                    titleColor = lines === 4 ? 'text-cyan-300' : 'text-slate-200';
-                    if (lines === 4) state.quadCount++;
-                }
-
-                if (wasB2B && isDifficult) {
-                    basePoints = Math.floor(basePoints * 1.5);
-                }
-                if (state.combo > 0) {
-                    basePoints += 50 * state.combo;
-                }
-                if (isAllClear) {
-                    basePoints += 3500;
-                }
-
-                state.score += basePoints * state.level;
-
-                // Level progression in BLITZ or ZEN (when auto-gravity is enabled)
-                if (state.mode === 'BLITZ') {
-                    state.level = Math.floor(state.linesCleared / 10) + 1;
-                } else if (state.mode === 'ZEN' && state.zenAutoGravity) {
-                    const nextZenLv = Math.min(20, state.zenBaseLevel + Math.floor(state.linesCleared / 10));
-                    if (nextZenLv > state.zenLevel) {
-                        state.zenLevel = nextZenLv;
-                        state.level = nextZenLv;
-                        syncZenControlsUI();
-                        addCallout(`SPEED UP! Lv.${nextZenLv}`, 'text-amber-300 text-xs');
-                    }
-                }
-
-                // Visual Callouts & Sound
-                if (isAllClear) {
-                    addCallout('ALL CLEAR!', 'text-amber-300 font-black text-base sm:text-lg');
-                }
-                if (wasB2B && isDifficult) {
-                    addCallout('BACK-TO-BACK', 'text-amber-400 text-[11px]');
-                }
-                addCallout(titleText, `${titleColor} font-black text-sm sm:text-base`);
-                if (state.combo >= 1) {
-                    addCallout(`COMBO x${state.combo}`, 'text-emerald-400 text-xs');
-                }
-
-                sfx.clear(lines, state.combo, wasB2B && isDifficult, tSpinType !== 'NONE');
-                if (lines === 4 || tSpinType !== 'NONE') {
-                    triggerShake((Math.random() - 0.5) * 6, 5);
-                }
-
-                // Check 40 LINES completion
-                if (state.mode === '40L' && state.linesCleared >= 40) {
-                    state.status = 'FINISHED';
-                    sfx.finish();
-                    showResultScreen(true);
-                    return;
-                }
-            } else {
-                // No lines cleared -> reset combo
-                state.combo = -1;
-                if (tSpinType !== 'NONE') {
-                    state.tSpinCount++;
-                    state.score += (tSpinType === 'FULL' ? 400 : 100) * state.level;
-                    addCallout(tSpinType === 'FULL' ? 'T-SPIN' : 'MINI T-SPIN', 'text-fuchsia-300 text-xs');
-                }
-                sfx.lock();
-            }
-
-            spawnPiece();
-        }
-
-        // --- 6. VISUAL CALLOUTS & PARTICLES ---
-        function addCallout(text, extraClasses = '') {
-            const container = document.getElementById('callout-container');
-            const el = document.createElement('div');
-            el.className = `callout-anim font-extrabold tracking-wider drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] leading-tight ${extraClasses}`;
-            el.textContent = text;
-            container.appendChild(el);
-
-            // Keep max 4 visible callouts
-            while (container.children.length > 4) {
-                container.removeChild(container.firstChild);
-            }
-            setTimeout(() => {
-                if (el.parentNode === container) container.removeChild(el);
-            }, 1400);
-        }
-
-        function triggerShake(x, y) {
-            state.shakeX = x;
-            state.shakeY = y;
-        }
-
-        function spawnDropParticles(piece) {
-            const color = PIECE_COLORS[piece.type].light;
-            for (const [bx, by] of SHAPES[piece.type][piece.rot]) {
-                const px = (piece.x + bx + 0.5) * cellSize;
-                const py = (piece.y + by - BUFFER_ROWS + 0.5) * cellSize;
-                for (let i = 0; i < 3; i++) {
-                    state.particles.push({
-                        x: px + (Math.random() - 0.5) * cellSize,
-                        y: py,
-                        vx: (Math.random() - 0.5) * 45,
-                        vy: -Math.random() * 55 - 15,
-                        life: 0.35 + Math.random() * 0.15,
-                        maxLife: 0.5,
-                        color
-                    });
-                }
-            }
-        }
-
-        // --- 7. GRAVITY & MAIN SIMULATION STEP ---
-        function getGravityCellsPerSec() {
-            const lv = state.mode === 'ZEN' ? state.zenLevel : state.level;
-            // Guideline-style exponential gravity curve
-            const cellsPerSec = Math.pow(0.8 - ((lv - 1) * 0.007), lv - 1);
-            return 1 / Math.max(0.001, cellsPerSec);
-        }
-
-        function updateSimulation(dt) {
-            // Update visual decay regardless of state
-            if (Math.abs(state.shakeX) > 0.1 || Math.abs(state.shakeY) > 0.1) {
-                state.shakeX *= Math.pow(0.001, dt);
-                state.shakeY *= Math.pow(0.001, dt);
-                boardWrapper.style.transform = `translate(${state.shakeX.toFixed(1)}px, ${state.shakeY.toFixed(1)}px)`;
-            } else if (boardWrapper.style.transform !== '') {
-                boardWrapper.style.transform = '';
-            }
-
-            state.lineClearFlash = state.lineClearFlash.filter(f => {
-                f.timer -= dt;
-                return f.timer > 0;
-            });
-
-            state.particles = state.particles.filter(p => {
-                p.x += p.vx * dt;
-                p.y += p.vy * dt;
-                p.vy += 180 * dt;
-                p.life -= dt;
-                return p.life > 0;
-            });
-
-            // Countdown state
-            if (state.status === 'COUNTDOWN') {
-                state.countdownTimer -= dt;
-                const sec = Math.ceil(state.countdownTimer / 0.6);
-                if (sec !== state.lastCountdownSec && sec > 0) {
-                    state.lastCountdownSec = sec;
-                    document.getElementById('countdown-text').textContent = sec;
-                    sfx.countdown(false);
-                }
-                if (state.countdownTimer <= 0) {
-                    state.status = 'PLAYING';
-                    document.getElementById('countdown-overlay').classList.add('hidden');
-                    sfx.countdown(true);
-                    if (!state.isResumeCountdown) {
-                        spawnPiece();
-                    }
-                    state.isResumeCountdown = false;
-                }
-                return;
-            }
-
-            if (state.status !== 'PLAYING') return;
-
-            // Update Clock
-            state.elapsedMs += dt * 1000;
-            if (state.mode === 'BLITZ' && state.elapsedMs >= state.blitzDurationMs) {
-                state.elapsedMs = state.blitzDurationMs;
-                state.status = 'FINISHED';
-                sfx.finish();
-                showResultScreen(true);
-                return;
-            }
-
-            // Process Horizontal DAS / ARR
-            if (input.dir !== 0) {
-                if (!input.dasCharged) {
-                    input.dasTimer += dt * 1000;
-                    if (input.dasTimer >= handling.das) {
-                        input.dasCharged = true;
-                        input.arrTimer = 0;
-                        // Perform initial auto-shift step
-                        if (handling.arr === 0) {
-                            while (moveHorizontal(input.dir)) {}
-                        } else {
-                            moveHorizontal(input.dir);
-                        }
-                    }
-                } else {
-                    if (handling.arr === 0) {
-                        while (moveHorizontal(input.dir)) {}
-                    } else {
-                        input.arrTimer += dt * 1000;
-                        while (input.arrTimer >= handling.arr) {
-                            input.arrTimer -= handling.arr;
-                            if (!moveHorizontal(input.dir)) break;
-                        }
-                    }
-                }
-            }
-
-            if (!state.active) return;
-
-            // Gravity & Soft Drop
-            let speed = getGravityCellsPerSec();
-            if (input.down) {
-                if (handling.sdf >= 41) {
-                    // Instant Soft Drop (Infinity)
-                    const gy = getGhostY();
-                    const moved = gy - state.active.y;
-                    if (moved > 0) {
-                        state.active.y = gy;
-                        state.score += moved;
-                        state.lastMoveWasRotation = false;
-                        sfx.softDrop();
-                    }
-                } else {
-                    // Scale soft drop speed clearly from slow (10 cells/s) to ultra-fast (80 cells/s)
-                    const softDropCellsPerSec = handling.sdf * 2.2;
-                    speed = Math.max(speed * handling.sdf, softDropCellsPerSec);
-                }
-            }
-
-            state.gravityAcc += speed * dt;
-            while (state.gravityAcc >= 1) {
-                state.gravityAcc -= 1;
-                if (isValidPosition(state.active.type, state.active.x, state.active.y + 1, state.active.rot)) {
-                    state.active.y++;
-                    state.lastMoveWasRotation = false;
-                    if (input.down) state.score += 1;
-                    if (state.active.y > state.lowestY) {
-                        state.lowestY = state.active.y;
-                        state.lockResets = 0;
-                    }
-                } else {
-                    state.gravityAcc = 0;
-                    break;
-                }
-            }
-
-            // Lock Delay (500ms standard)
-            if (isGrounded()) {
-                state.lockTimer += dt * 1000;
-                if (state.lockTimer >= 500) {
-                    lockPiece();
-                }
-            } else {
-                state.lockTimer = 0;
-            }
-        }
-
-        // --- 8. RENDERING PIPELINE ---
-        function drawMino(ctx, x, y, size, type, alpha = 1, isGhost = false) {
-            const colors = PIECE_COLORS[type];
-            ctx.save();
-            ctx.globalAlpha = alpha;
-
-            if (isGhost) {
-                ctx.strokeStyle = colors.fill;
-                ctx.lineWidth = 2;
-                ctx.strokeRect(x + 2, y + 2, size - 4, size - 4);
-                ctx.fillStyle = colors.fill;
-                ctx.globalAlpha = 0.14;
-                ctx.fillRect(x + 2, y + 2, size - 4, size - 4);
-                ctx.restore();
-                return;
-            }
-
-            // Main block body
-            ctx.fillStyle = colors.fill;
-            ctx.fillRect(x + 0.5, y + 0.5, size - 1, size - 1);
-
-            // Top bevel highlight
-            const bevel = Math.max(2, size * 0.13);
-            ctx.fillStyle = colors.light;
-            ctx.beginPath();
-            ctx.moveTo(x + 0.5, y + 0.5);
-            ctx.lineTo(x + size - 0.5, y + 0.5);
-            ctx.lineTo(x + size - bevel, y + bevel);
-            ctx.lineTo(x + bevel, y + bevel);
-            ctx.closePath();
-            ctx.fill();
-
-            // Bottom bevel shadow
-            ctx.fillStyle = colors.dark;
-            ctx.beginPath();
-            ctx.moveTo(x + 0.5, y + size - 0.5);
-            ctx.lineTo(x + size - 0.5, y + size - 0.5);
-            ctx.lineTo(x + size - bevel, y + size - bevel);
-            ctx.lineTo(x + bevel, y + size - bevel);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.restore();
-        }
-
-        function renderBoard() {
-            const w = COLS * cellSize;
-            const h = VISIBLE_ROWS * cellSize;
-            boardCtx.clearRect(0, 0, w, h);
-
-            // Hide board pieces while paused to prevent pause-buffering
-            if (state.status === 'PAUSED') {
-                return;
-            }
-
-            // Draw subtle grid lines
-            boardCtx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
-            boardCtx.lineWidth = 1;
-            for (let c = 1; c < COLS; c++) {
-                boardCtx.beginPath();
-                boardCtx.moveTo(c * cellSize, 0);
-                boardCtx.lineTo(c * cellSize, h);
-                boardCtx.stroke();
-            }
-            for (let r = 1; r < VISIBLE_ROWS; r++) {
-                boardCtx.beginPath();
-                boardCtx.moveTo(0, r * cellSize);
-                boardCtx.lineTo(w, r * cellSize);
-                boardCtx.stroke();
-            }
-
-            // Draw locked stack
-            for (let r = BUFFER_ROWS; r < TOTAL_ROWS; r++) {
-                for (let c = 0; c < COLS; c++) {
-                    const cell = state.board[r][c];
-                    if (cell) {
-                        drawMino(boardCtx, c * cellSize, (r - BUFFER_ROWS) * cellSize, cellSize, cell);
-                    }
-                }
-            }
-
-            // Draw Ghost & Active Piece
-            if (state.active && (state.status === 'PLAYING' || state.status === 'GAMEOVER')) {
-                const { type, x, y, rot } = state.active;
-                const gy = getGhostY();
-
-                // Ghost
-                if (gy > y) {
-                    for (const [bx, by] of SHAPES[type][rot]) {
-                        const vr = gy + by - BUFFER_ROWS;
-                        if (vr >= 0) {
-                            drawMino(boardCtx, (x + bx) * cellSize, vr * cellSize, cellSize, type, 1, true);
-                        }
-                    }
-                }
-
-                // Active Piece (slight brightness pulse during lock delay)
-                const lockRatio = Math.min(1, state.lockTimer / 500);
-                const alpha = 1 - lockRatio * 0.28;
-                for (const [bx, by] of SHAPES[type][rot]) {
-                    const vr = y + by - BUFFER_ROWS;
-                    if (vr >= -1) {
-                        drawMino(boardCtx, (x + bx) * cellSize, vr * cellSize, cellSize, type, alpha, false);
-                    }
-                }
-            }
-
-            // Line clear flash bars
-            for (const flash of state.lineClearFlash) {
-                boardCtx.fillStyle = `rgba(255, 255, 255, ${(flash.timer / 0.22) * 0.75})`;
-                boardCtx.fillRect(0, flash.y * cellSize, w, cellSize);
-            }
-
-            // Particles
-            for (const p of state.particles) {
-                boardCtx.save();
-                boardCtx.globalAlpha = Math.max(0, p.life / p.maxLife);
-                boardCtx.fillStyle = p.color;
-                boardCtx.fillRect(p.x - 2, p.y - 2, 4, 4);
-                boardCtx.restore();
-            }
-        }
-
-        function drawMiniPiece(ctx, type, centerX, centerY, miniSize, grayedOut = false) {
-            if (!type) return;
-            const blocks = SHAPES[type][0];
-            let minX = 4, maxX = 0, minY = 4, maxY = 0;
-            for (const [bx, by] of blocks) {
-                if (bx < minX) minX = bx;
-                if (bx > maxX) maxX = bx;
-                if (by < minY) minY = by;
-                if (by > maxY) maxY = by;
-            }
-            const pw = (maxX - minX + 1) * miniSize;
-            const ph = (maxY - minY + 1) * miniSize;
-            const startX = centerX - pw / 2 - minX * miniSize;
-            const startY = centerY - ph / 2 - minY * miniSize;
-
-            for (const [bx, by] of blocks) {
-                if (grayedOut) {
-                    ctx.fillStyle = '#475569';
-                    ctx.fillRect(startX + bx * miniSize + 1, startY + by * miniSize + 1, miniSize - 2, miniSize - 2);
-                } else {
-                    drawMino(ctx, startX + bx * miniSize, startY + by * miniSize, miniSize, type);
-                }
-            }
-        }
-
-        function renderSideCanvases() {
-            // Hold
-            holdCtx.clearRect(0, 0, 120, 72);
-            if (state.holdPiece && state.status !== 'PAUSED') {
-                drawMiniPiece(holdCtx, state.holdPiece, 60, 36, 20, !state.canHold);
-            }
-
-            // Next 5
-            nextCtx.clearRect(0, 0, 120, 330);
-            if (state.status === 'PAUSED') return;
-            for (let i = 0; i < Math.min(5, state.nextQueue.length); i++) {
-                const size = i === 0 ? 20 : 17;
-                const yCenter = 34 + i * 64;
-                drawMiniPiece(nextCtx, state.nextQueue[i], 60, yCenter, size, false);
-            }
-        }
-
-        // --- 9. HUD & RECORDS MANAGEMENT ---
-        function formatTime(ms) {
-            const totalSec = Math.max(0, ms / 1000);
-            const mins = Math.floor(totalSec / 60);
-            const secs = Math.floor(totalSec % 60);
-            const hundredths = Math.floor((ms % 1000) / 10);
-            return `${mins}:${secs.toString().padStart(2, '0')}.${hundredths.toString().padStart(2, '0')}`;
-        }
-
-        function getBestRecord(mode) {
-            return localStorage.getItem(`tetrio_solo_best_${mode}`);
-        }
-
-        function saveBestRecord(mode, val) {
-            localStorage.setItem(`tetrio_solo_best_${mode}`, val);
-        }
-
-        function updateHUD() {
-            const pLabel = document.getElementById('stat-primary-label');
-            const pVal = document.getElementById('stat-primary-value');
-            const tLabel = document.getElementById('stat-time-label');
-            const tVal = document.getElementById('stat-time');
-            const bestEl = document.getElementById('stat-best');
-
-            if (state.mode === '40L') {
-                pLabel.textContent = '남은 라인';
-                pVal.textContent = Math.max(0, 40 - state.linesCleared);
-                tLabel.textContent = 'TIME';
-                tVal.textContent = formatTime(state.elapsedMs);
-                const best = getBestRecord('40L');
-                bestEl.textContent = best ? formatTime(parseFloat(best)) : '--';
-            } else if (state.mode === 'BLITZ') {
-                pLabel.textContent = 'SCORE';
-                pVal.textContent = state.score.toLocaleString();
-                tLabel.textContent = '남은 시간';
-                const rem = Math.max(0, state.blitzDurationMs - state.elapsedMs);
-                tVal.textContent = formatTime(rem);
-                tVal.className = rem < 15000
-                    ? 'text-base sm:text-xl font-extrabold font-mono-num text-rose-400 animate-pulse'
-                    : 'text-base sm:text-xl font-extrabold font-mono-num text-slate-100';
-                const best = getBestRecord('BLITZ');
-                bestEl.textContent = best ? parseInt(best, 10).toLocaleString() : '--';
-            } else {
-                pLabel.textContent = 'LINES';
-                pVal.textContent = state.linesCleared;
-                tLabel.textContent = 'TIME';
-                tVal.textContent = formatTime(state.elapsedMs);
-                bestEl.textContent = state.zenAutoGravity ? `ZEN Lv.${state.zenLevel} (가속)` : `ZEN Lv.${state.zenLevel}`;
-            }
-
-            const secs = state.elapsedMs / 1000;
-            const pps = secs > 0.1 ? (state.piecesPlaced / secs) : 0;
-            document.getElementById('stat-pps').textContent = pps.toFixed(2);
-            document.getElementById('stat-pieces').textContent = state.piecesPlaced;
-            document.getElementById('stat-score').textContent = state.score.toLocaleString();
-        }
-
-        function showResultScreen(isSuccess) {
-            const overlay = document.getElementById('result-overlay');
-            const badge = document.getElementById('result-badge');
-            const title = document.getElementById('result-title');
-            const subtitle = document.getElementById('result-subtitle');
-            const mainLabel = document.getElementById('res-main-label');
-            const mainVal = document.getElementById('res-main-val');
-
-            badge.classList.add('hidden');
-            let isNewBest = false;
-
-            if (state.mode === '40L') {
-                if (isSuccess) {
-                    title.textContent = '40 LINES CLEAR!';
-                    title.className = 'text-2xl sm:text-3xl font-black tracking-tight text-white mb-1';
-                    subtitle.textContent = '스프린트 완주 기록';
-                    mainLabel.textContent = 'FINAL TIME';
-                    mainVal.textContent = formatTime(state.elapsedMs);
-
-                    const prevBest = getBestRecord('40L');
-                    if (!prevBest || state.elapsedMs < parseFloat(prevBest)) {
-                        saveBestRecord('40L', state.elapsedMs.toString());
-                        isNewBest = true;
-                    }
-                } else {
-                    title.textContent = 'TOP OUT';
-                    title.className = 'text-2xl sm:text-3xl font-black tracking-tight text-rose-400 mb-1';
-                    subtitle.textContent = '블록이 천장에 닿았습니다';
-                    mainLabel.textContent = 'LINES CLEARED';
-                    mainVal.textContent = `${state.linesCleared} / 40`;
-                }
-            } else if (state.mode === 'BLITZ') {
-                title.textContent = isSuccess ? 'TIME UP!' : 'TOP OUT';
-                title.className = isSuccess
-                    ? 'text-2xl sm:text-3xl font-black tracking-tight text-amber-300 mb-1'
-                    : 'text-2xl sm:text-3xl font-black tracking-tight text-rose-400 mb-1';
-                subtitle.textContent = '2분 스코어 어택 결과';
-                mainLabel.textContent = 'FINAL SCORE';
-                mainVal.textContent = state.score.toLocaleString();
-
-                const prevBest = getBestRecord('BLITZ');
-                if (state.score > 0 && (!prevBest || state.score > parseInt(prevBest, 10))) {
-                    saveBestRecord('BLITZ', state.score.toString());
-                    isNewBest = true;
-                }
-            }
-
-            if (isNewBest) {
-                badge.classList.remove('hidden');
-            }
-
-            const secs = Math.max(0.01, state.elapsedMs / 1000);
-            document.getElementById('res-pps').textContent = (state.piecesPlaced / secs).toFixed(2);
-            document.getElementById('res-pieces-lines').textContent = `${state.piecesPlaced} / ${state.linesCleared}`;
-            document.getElementById('res-combo').textContent = Math.max(0, state.maxCombo);
-            document.getElementById('res-specials').textContent = `${state.quadCount} / ${state.tSpinCount}`;
-
-            updateHUD();
-            overlay.classList.remove('hidden');
-        }
-
-        // --- 10. INITIALIZATION, PAUSE & GAME RESET ---
-        function clearInputState() {
-            input.left = false;
-            input.right = false;
-            input.down = false;
-            input.dir = 0;
-            input.dasTimer = 0;
-            input.arrTimer = 0;
-            input.dasCharged = false;
-        }
-
-        function pauseGame() {
-            if (state.status !== 'PLAYING' && state.status !== 'COUNTDOWN') return;
-            state.status = 'PAUSED';
-            clearInputState();
-            document.getElementById('countdown-overlay').classList.add('hidden');
-            document.getElementById('pause-overlay').classList.remove('hidden');
-            sfx.playTone(280, 'sine', 0.09, 0.1, 210);
-        }
-
-        function resumeGame() {
-            if (state.status !== 'PAUSED') return;
-            document.getElementById('pause-overlay').classList.add('hidden');
-            clearInputState();
-
-            if (state.mode === 'ZEN') {
-                state.status = 'PLAYING';
-                sfx.countdown(true);
-            } else {
-                // Crisp 3-2-1 countdown on resume so fingers are ready
-                state.status = 'COUNTDOWN';
-                state.isResumeCountdown = true;
-                state.countdownTimer = 1.5;
-                state.lastCountdownSec = 4;
-                document.getElementById('countdown-text').textContent = '3';
-                document.getElementById('countdown-sub').textContent = 'RESUMING';
-                document.getElementById('countdown-overlay').classList.remove('hidden');
-            }
-        }
-
-        function openMainMenu() {
-            state.status = 'MENU';
-            clearInputState();
-            document.getElementById('pause-overlay').classList.add('hidden');
-            document.getElementById('countdown-overlay').classList.add('hidden');
-            document.getElementById('result-overlay').classList.add('hidden');
-            document.getElementById('menu-overlay').classList.remove('hidden');
-        }
-
-        function resetGame(newMode = null) {
-            if (newMode) state.mode = newMode;
-
-            clearInputState();
-            state.board = createEmptyBoard();
-            state.bag = [];
-            state.nextQueue = [];
-            ensureQueue();
-
-            state.holdPiece = null;
-            state.canHold = true;
-            state.active = null;
-            state.isResumeCountdown = false;
-
-            state.elapsedMs = 0;
-            state.linesCleared = 0;
-            state.piecesPlaced = 0;
-            state.score = 0;
-            if (state.mode === 'ZEN') {
-                state.zenLevel = state.zenBaseLevel;
-                state.level = state.zenLevel;
-            } else {
-                state.level = 1;
-            }
-            state.combo = -1;
-            state.maxCombo = 0;
-            state.b2b = false;
-            state.quadCount = 0;
-            state.tSpinCount = 0;
-            state.lineClearFlash = [];
-            state.particles = [];
-
-            document.getElementById('callout-container').innerHTML = '';
-            document.getElementById('result-overlay').classList.add('hidden');
-            document.getElementById('pause-overlay').classList.add('hidden');
-            document.getElementById('menu-overlay').classList.add('hidden');
-            document.getElementById('zen-controls').classList.toggle('hidden', state.mode !== 'ZEN');
-            syncZenControlsUI();
-
-            // Update Mode Tab Styling
-            document.querySelectorAll('.mode-btn').forEach(btn => {
-                const active = btn.dataset.mode === state.mode;
-                btn.className = active
-                    ? 'mode-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-violet-600 text-white shadow-md shadow-violet-600/25'
-                    : 'mode-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all';
-            });
-
-            if (state.mode === 'ZEN') {
-                state.status = 'PLAYING';
-                document.getElementById('countdown-overlay').classList.add('hidden');
-                spawnPiece();
-            } else {
-                state.status = 'COUNTDOWN';
-                state.countdownTimer = 1.8;
-                state.lastCountdownSec = 4;
-                document.getElementById('countdown-text').textContent = '3';
-                document.getElementById('countdown-sub').textContent = 'GET READY';
-                document.getElementById('countdown-overlay').classList.remove('hidden');
-            }
-
-            updateHUD();
-        }
-
-        // --- 11. INPUT LISTENERS (KEYBOARD & TOUCH) ---
-        const testInput = { dir: 0, x: 4, dasTimer: 0, arrTimer: 0, dasCharged: false };
+        // Mini Handling Test Strip State inside Settings Modal
+        const testInput = {
+            x: 4,
+            dir: 0,
+            dasTimer: 0,
+            arrTimer: 0,
+            dasCharged: false
+        };
 
         function renderHandlingTestTrack() {
             const track = document.getElementById('handling-test-track');
             const label = document.getElementById('test-pos-label');
             if (!track) return;
-            if (track.children.length === 0) {
-                for (let i = 0; i < 10; i++) {
-                    const cell = document.createElement('div');
-                    cell.className = 'rounded-sm transition-colors duration-75';
-                    track.appendChild(cell);
-                }
-            }
+            track.innerHTML = '';
             for (let i = 0; i < 10; i++) {
-                track.children[i].className = i === testInput.x
-                    ? 'rounded-sm bg-violet-500 shadow-[0_0_8px_rgba(139,92,246,0.9)]'
-                    : 'rounded-sm bg-white/5';
+                const cell = document.createElement('div');
+                cell.className = i === testInput.x
+                    ? 'rounded bg-violet-500 shadow-[0_0_8px_rgba(139,92,246,0.9)] transition-transform duration-75 scale-105'
+                    : 'rounded bg-white/5';
+                track.appendChild(cell);
             }
             if (label) label.textContent = `${testInput.x + 1} / 10`;
         }
@@ -1714,9 +828,9 @@
         function updateHandlingTest(dt) {
             if (document.getElementById('settings-modal').classList.contains('hidden')) return;
             if (testInput.dir === 0) return;
-
+            const dtMs = dt * 1000;
             if (!testInput.dasCharged) {
-                testInput.dasTimer += dt * 1000;
+                testInput.dasTimer += dtMs;
                 if (testInput.dasTimer >= handling.das) {
                     testInput.dasCharged = true;
                     testInput.arrTimer = 0;
@@ -1732,30 +846,984 @@
                     testInput.x = testInput.dir === -1 ? 0 : 9;
                     renderHandlingTestTrack();
                 } else {
-                    testInput.arrTimer += dt * 1000;
+                    testInput.arrTimer += dtMs;
                     while (testInput.arrTimer >= handling.arr) {
                         testInput.arrTimer -= handling.arr;
-                        const nextX = Math.max(0, Math.min(9, testInput.x + testInput.dir));
-                        if (nextX === testInput.x) break;
-                        testInput.x = nextX;
+                        testInput.x = Math.max(0, Math.min(9, testInput.x + testInput.dir));
                     }
                     renderHandlingTestTrack();
                 }
             }
         }
 
+        // --- 4. 7-BAG RANDOMIZER ---
+        function createEmptyGrid() {
+            return Array.from({ length: TOTAL_ROWS }, () => Array(COLS).fill(null));
+        }
+
+        function refillBag() {
+            const types = ['I', 'J', 'L', 'O', 'S', 'T', 'Z'];
+            // Fisher-Yates shuffle
+            for (let i = types.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [types[i], types[j]] = [types[j], types[i]];
+            }
+            state.bag.push(...types);
+        }
+
+        function ensureNextQueue() {
+            while (state.bag.length < 7) {
+                refillBag();
+            }
+            while (state.nextQueue.length < 5) {
+                state.nextQueue.push(state.bag.shift());
+            }
+        }
+
+        // --- 5. COLLISION, ROTATION & T-SPIN DETECTION ---
+        function getCells(type, rot, x, y) {
+            return SHAPES[type][rot].map(([dx, dy]) => [x + dx, y + dy]);
+        }
+
+        function isValidPosition(type, rot, x, y) {
+            const cells = getCells(type, rot, x, y);
+            for (const [cx, cy] of cells) {
+                if (cx < 0 || cx >= COLS || cy >= TOTAL_ROWS) return false;
+                if (cy >= 0 && state.grid[cy][cx] !== null) return false;
+            }
+            return true;
+        }
+
+        function getGhostY() {
+            const p = state.active;
+            if (!p) return 0;
+            let gy = p.y;
+            while (isValidPosition(p.type, p.rot, p.x, gy + 1)) {
+                gy++;
+            }
+            return gy;
+        }
+
+        function checkTSpin() {
+            const p = state.active;
+            if (!p || p.type !== 'T' || !p.lastMoveWasRotate) return null;
+
+            // 3-corner T-Spin rule around center (p.x + 1, p.y + 1)
+            const cx = p.x + 1;
+            const cy = p.y + 1;
+            const corners = [
+                [cx - 1, cy - 1], // 0: Top-Left
+                [cx + 1, cy - 1], // 1: Top-Right
+                [cx + 1, cy + 1], // 2: Bottom-Right
+                [cx - 1, cy + 1]  // 3: Bottom-Left
+            ];
+
+            let occupied = 0;
+            const cornerStates = corners.map(([x, y]) => {
+                if (x < 0 || x >= COLS || y >= TOTAL_ROWS) return true;
+                if (y < 0) return false;
+                return state.grid[y][x] !== null;
+            });
+
+            cornerStates.forEach(c => { if (c) occupied++; });
+            if (occupied < 3) return null;
+
+            // Front corners relative to rotation state
+            const frontMap = {
+                0: [0, 1],
+                1: [1, 2],
+                2: [2, 3],
+                3: [3, 0]
+            };
+            const [f1, f2] = frontMap[p.rot];
+            if ((cornerStates[f1] && cornerStates[f2]) || p.lastKickIndex === 4) {
+                return 'TSPIN';
+            }
+            return 'TSPIN_MINI';
+        }
+
+        // --- 6. PIECE SPAWNING, MOVEMENT & LOCKING ---
+        function spawnPiece(forcedType = null) {
+            ensureNextQueue();
+            const type = forcedType || state.nextQueue.shift();
+            ensureNextQueue();
+
+            const startX = 3;
+            const startY = BUFFER_ROWS - 2; // Spawns just above visible playfield
+
+            state.active = {
+                type,
+                rot: 0,
+                x: startX,
+                y: startY,
+                lockTimer: 0,
+                lockResets: 0,
+                lowestY: startY,
+                lastMoveWasRotate: false,
+                lastKickIndex: 0
+            };
+
+            if (!isValidPosition(type, 0, startX, startY)) {
+                if (state.mode === 'ZEN') {
+                    // Zen mode clears board cleanly instead of ending
+                    state.grid = createEmptyGrid();
+                    triggerCallout('BOARD RESET', 'ZEN MODE', 'text-violet-400');
+                } else {
+                    endGame('GAMEOVER');
+                }
+            }
+        }
+
+        function resetLockDelayIfGrounded() {
+            const p = state.active;
+            if (!p) return;
+            if (p.y > p.lowestY) {
+                p.lowestY = p.y;
+                p.lockResets = 0;
+                p.lockTimer = 0;
+            } else if (p.lockResets < 15) {
+                p.lockTimer = 0;
+                p.lockResets++;
+            }
+        }
+
+        function moveHorizontal(dx) {
+            const p = state.active;
+            if (!p || state.status !== 'PLAYING') return false;
+            if (isValidPosition(p.type, p.rot, p.x + dx, p.y)) {
+                p.x += dx;
+                p.lastMoveWasRotate = false;
+                resetLockDelayIfGrounded();
+                return true;
+            }
+            return false;
+        }
+
+        function rotatePiece(dir) { // dir: 1 = CW, -1 = CCW, 2 = 180
+            const p = state.active;
+            if (!p || state.status !== 'PLAYING') return false;
+            if (p.type === 'O') return false;
+
+            const oldRot = p.rot;
+            const newRot = (oldRot + dir + 4) % 4;
+            const kickKey = `${oldRot}->${newRot}`;
+            const table = p.type === 'I' ? KICKS_I : KICKS_JLSTZ;
+            const kicks = table[kickKey] || [[0, 0]];
+
+            for (let i = 0; i < kicks.length; i++) {
+                const [kx, ky] = kicks[i];
+                if (isValidPosition(p.type, newRot, p.x + kx, p.y + ky)) {
+                    p.x += kx;
+                    p.y += ky;
+                    p.rot = newRot;
+                    p.lastMoveWasRotate = true;
+                    p.lastKickIndex = i;
+                    resetLockDelayIfGrounded();
+                    const isTSpin = checkTSpin() !== null;
+                    sfx.rotate(isTSpin);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function holdCurrentPiece() {
+            const p = state.active;
+            if (!p || !state.canHold || state.status !== 'PLAYING') return;
+
+            sfx.hold();
+            const currentType = p.type;
+            state.canHold = false;
+
+            if (state.holdPiece === null) {
+                state.holdPiece = currentType;
+                spawnPiece();
+            } else {
+                const swapType = state.holdPiece;
+                state.holdPiece = currentType;
+                spawnPiece(swapType);
+            }
+        }
+
+        function hardDrop() {
+            const p = state.active;
+            if (!p || state.status !== 'PLAYING') return;
+
+            const gy = getGhostY();
+            const dropDistance = gy - p.y;
+            if (dropDistance > 0) {
+                state.score += dropDistance * 2;
+                p.y = gy;
+                p.lastMoveWasRotate = false;
+            }
+            sfx.hardDrop();
+            triggerBoardImpact();
+            lockPiece();
+        }
+
+        function lockPiece() {
+            const p = state.active;
+            if (!p) return;
+
+            const tSpinType = checkTSpin();
+            const cells = getCells(p.type, p.rot, p.x, p.y);
+            let aboveVisibleCount = 0;
+
+            state.lockedCellsFlash = [];
+            for (const [cx, cy] of cells) {
+                if (cy < BUFFER_ROWS) aboveVisibleCount++;
+                if (cy >= 0 && cy < TOTAL_ROWS) {
+                    state.grid[cy][cx] = p.type;
+                    state.lockedCellsFlash.push([cx, cy]);
+                }
+            }
+            state.lockFlashTimer = 0.14;
+            state.piecesLocked++;
+            state.canHold = true;
+
+            // Lock out check (entire piece locked above visible skyline)
+            if (aboveVisibleCount === 4 && state.mode !== 'ZEN') {
+                endGame('GAMEOVER');
+                return;
+            }
+
+            // Detect full lines
+            const fullRows = [];
+            for (let r = 0; r < TOTAL_ROWS; r++) {
+                if (state.grid[r].every(cell => cell !== null)) {
+                    fullRows.push(r);
+                }
+            }
+
+            const lines = fullRows.length;
+            if (lines > 0) {
+                // Remove cleared lines and prepend empty rows at top
+                for (const r of fullRows) {
+                    state.grid.splice(r, 1);
+                    state.grid.unshift(Array(COLS).fill(null));
+                }
+                state.linesCleared += lines;
+            }
+
+            // Perfect Clear check
+            const isPerfectClear = lines > 0 && state.grid.every(row => row.every(cell => cell === null));
+
+            // Scoring, B2B & Combo calculation
+            processClearRewards(lines, tSpinType, isPerfectClear);
+
+            if (lines === 0) {
+                sfx.lock();
+            }
+
+            // Mode completion / progression checks
+            if (state.mode === '40L' && state.linesCleared >= 40) {
+                endGame('FINISHED');
+                return;
+            }
+
+            if (state.mode === 'BLITZ') {
+                state.level = Math.min(20, 1 + Math.floor(state.linesCleared / 4));
+            } else if (state.mode === 'ZEN') {
+                if (state.zenAutoGravity) {
+                    state.zenLevel = Math.min(20, state.zenBaseLevel + Math.floor(state.linesCleared / 10));
+                    syncZenControlsUI();
+                }
+                state.level = state.zenLevel;
+            }
+
+            spawnPiece();
+        }
+
+        function processClearRewards(lines, tSpinType, isPerfectClear) {
+            if (lines === 0) {
+                state.combo = -1;
+                if (tSpinType === 'TSPIN') {
+                    state.score += 400 * state.level;
+                    state.tSpins++;
+                    triggerCallout('T-SPIN', 'NO LINES', 'text-fuchsia-400');
+                } else if (tSpinType === 'TSPIN_MINI') {
+                    state.score += 100 * state.level;
+                    triggerCallout('T-SPIN MINI', '', 'text-fuchsia-300');
+                }
+                return;
+            }
+
+            state.combo++;
+            if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+            const isDifficult = (lines === 4) || (tSpinType !== null);
+            if (isDifficult) {
+                state.b2b++;
+            } else {
+                state.b2b = -1;
+            }
+
+            let basePoints = 0;
+            let title = '';
+            let colorClass = 'text-white';
+
+            if (tSpinType === 'TSPIN') {
+                state.tSpins++;
+                const tNames = ['', 'T-SPIN SINGLE', 'T-SPIN DOUBLE', 'T-SPIN TRIPLE'];
+                const tScores = [0, 800, 1200, 1600];
+                title = tNames[lines];
+                basePoints = tScores[lines];
+                colorClass = 'text-fuchsia-400';
+            } else if (tSpinType === 'TSPIN_MINI') {
+                state.tSpins++;
+                const tmNames = ['', 'T-SPIN MINI SINGLE', 'T-SPIN MINI DOUBLE'];
+                const tmScores = [0, 200, 400];
+                title = tmNames[lines] || 'T-SPIN MINI';
+                basePoints = tmScores[lines] || 200;
+                colorClass = 'text-fuchsia-300';
+            } else {
+                const lineNames = ['', 'SINGLE', 'DOUBLE', 'TRIPLE', 'QUAD'];
+                const lineScores = [0, 100, 300, 500, 800];
+                title = lineNames[lines];
+                basePoints = lineScores[lines];
+                if (lines === 4) {
+                    state.quads++;
+                    colorClass = 'text-cyan-400';
+                }
+            }
+
+            if (state.b2b > 0) {
+                basePoints = Math.floor(basePoints * 1.5);
+            }
+
+            const comboBonus = state.combo > 0 ? 50 * state.combo * state.level : 0;
+            const pcBonus = isPerfectClear ? 3500 * state.level : 0;
+            state.score += basePoints * state.level + comboBonus + pcBonus;
+
+            let sub = [];
+            if (state.b2b > 0) sub.push(`B2B ×${state.b2b}`);
+            if (state.combo > 0) sub.push(`${state.combo} COMBO`);
+            if (isPerfectClear) sub.push('ALL CLEAR!');
+
+            sfx.clear(lines, Math.max(0, state.combo), state.b2b > 0, tSpinType !== null);
+            triggerCallout(title, sub.join(' • '), colorClass);
+        }
+
+        // --- 7. VISUAL FEEDBACK (CALLOUTS & BOARD IMPACT) ---
+        function triggerCallout(title, subtitle, colorClass = 'text-white') {
+            const container = document.getElementById('callout-container');
+            const badge = document.createElement('div');
+            badge.className = 'callout-anim my-0.5';
+            badge.innerHTML = `
+                <div class="text-xs sm:text-base font-black tracking-tight ${colorClass} drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">${title}</div>
+                ${subtitle ? `<div class="text-[10px] sm:text-xs font-extrabold text-amber-300 tracking-wider">${subtitle}</div>` : ''}
+            `;
+            container.appendChild(badge);
+            if (container.children.length > 3) {
+                container.removeChild(container.firstChild);
+            }
+            setTimeout(() => {
+                if (badge.parentNode === container) container.removeChild(badge);
+            }, 1450);
+        }
+
+        function triggerBoardImpact() {
+            const wrapper = document.getElementById('board-wrapper');
+            wrapper.style.transform = 'translateY(4px)';
+            setTimeout(() => {
+                wrapper.style.transform = 'translateY(0px)';
+            }, 60);
+        }
+
+        // --- 8. GAME LIFECYCLE, PAUSE & PERSONAL BESTS ---
+        function formatTime(ms) {
+            const totalSec = Math.max(0, ms / 1000);
+            const mins = Math.floor(totalSec / 60);
+            const secs = Math.floor(totalSec % 60);
+            const hundredths = Math.floor((ms % 1000) / 10);
+            return `${mins}:${secs.toString().padStart(2, '0')}.${hundredths.toString().padStart(2, '0')}`;
+        }
+
+        function getBestKey(mode) {
+            return `tetrio_solo_best_${mode}`;
+        }
+
+        function loadPersonalBest(mode) {
+            const raw = localStorage.getItem(getBestKey(mode));
+            if (!raw) return '--';
+            const val = parseFloat(raw);
+            if (mode === '40L') return formatTime(val);
+            if (mode === 'BLITZ') return val.toLocaleString();
+            return `${val} LINES`;
+        }
+
+        function savePersonalBestIfBetter() {
+            const key = getBestKey(state.mode);
+            const prev = localStorage.getItem(key);
+            if (state.mode === '40L' && state.status === 'FINISHED') {
+                if (!prev || state.elapsedMs < parseFloat(prev)) {
+                    localStorage.setItem(key, state.elapsedMs.toString());
+                    return true;
+                }
+            } else if (state.mode === 'BLITZ') {
+                if (!prev || state.score > parseFloat(prev)) {
+                    localStorage.setItem(key, state.score.toString());
+                    return true;
+                }
+            } else if (state.mode === 'ZEN') {
+                if (!prev || state.linesCleared > parseFloat(prev)) {
+                    localStorage.setItem(key, state.linesCleared.toString());
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function clearInputStates() {
+            input.left = false;
+            input.right = false;
+            input.down = false;
+            input.dir = 0;
+            input.dasTimer = 0;
+            input.arrTimer = 0;
+            input.dasCharged = false;
+        }
+
+        function pauseGame() {
+            if (state.status !== 'PLAYING' && state.status !== 'COUNTDOWN') return;
+            state.pausedFrom = state.status;
+            state.status = 'PAUSED';
+            clearInputStates();
+            document.getElementById('countdown-overlay').classList.add('hidden');
+            document.getElementById('pause-overlay').classList.remove('hidden');
+        }
+
+        function resumeGame() {
+            if (state.status !== 'PAUSED') return;
+            document.getElementById('pause-overlay').classList.add('hidden');
+            clearInputStates();
+
+            if (state.mode === 'ZEN') {
+                state.status = 'PLAYING';
+            } else {
+                state.status = 'COUNTDOWN';
+                state.countdownTimer = 3.0;
+                const cdOverlay = document.getElementById('countdown-overlay');
+                const cdText = document.getElementById('countdown-text');
+                cdOverlay.classList.remove('hidden');
+                cdText.textContent = '3';
+                sfx.countdown(false);
+            }
+        }
+
+        function openMainMenu() {
+            state.status = 'MENU';
+            clearInputStates();
+            document.getElementById('pause-overlay').classList.add('hidden');
+            document.getElementById('countdown-overlay').classList.add('hidden');
+            document.getElementById('result-overlay').classList.add('hidden');
+            document.getElementById('menu-overlay').classList.remove('hidden');
+        }
+
+        function resetGame(newMode = null) {
+            if (newMode) state.mode = newMode;
+
+            // Update Mode Tab Styles
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                const active = btn.dataset.mode === state.mode;
+                btn.className = active
+                    ? 'mode-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-violet-600 text-white shadow-md shadow-violet-600/25'
+                    : 'mode-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all';
+            });
+
+            state.grid = createEmptyGrid();
+            state.bag = [];
+            state.nextQueue = [];
+            state.holdPiece = null;
+            state.canHold = true;
+            state.active = null;
+            state.linesCleared = 0;
+            state.piecesLocked = 0;
+            state.score = 0;
+            state.zenBaseLevel = state.zenLevel;
+            state.level = state.mode === 'ZEN' ? state.zenLevel : 1;
+            state.combo = -1;
+            state.maxCombo = 0;
+            state.b2b = -1;
+            state.quads = 0;
+            state.tSpins = 0;
+            state.elapsedMs = 0;
+            state.blitzTimeLeftMs = 120000;
+            state.gravityAcc = 0;
+            state.lockFlashTimer = 0;
+
+            clearInputStates();
+
+            document.getElementById('callout-container').innerHTML = '';
+            document.getElementById('result-overlay').classList.add('hidden');
+            document.getElementById('pause-overlay').classList.add('hidden');
+            document.getElementById('menu-overlay').classList.add('hidden');
+            document.getElementById('zen-controls').classList.toggle('hidden', state.mode !== 'ZEN');
+            if (state.mode === 'ZEN') syncZenControlsUI();
+
+            // Configure HUD labels per mode
+            if (state.mode === '40L') {
+                document.getElementById('stat-primary-label').textContent = '남은 라인';
+                document.getElementById('stat-time-label').textContent = 'TIME';
+            } else if (state.mode === 'BLITZ') {
+                document.getElementById('stat-primary-label').textContent = 'BLITZ SCORE';
+                document.getElementById('stat-time-label').textContent = 'TIME LEFT';
+            } else {
+                document.getElementById('stat-primary-label').textContent = 'CLEARED LINES';
+                document.getElementById('stat-time-label').textContent = 'TIME';
+            }
+            document.getElementById('stat-best').textContent = loadPersonalBest(state.mode);
+
+            ensureNextQueue();
+            spawnPiece();
+
+            if (state.mode === 'ZEN') {
+                state.status = 'PLAYING';
+                document.getElementById('countdown-overlay').classList.add('hidden');
+            } else {
+                state.status = 'COUNTDOWN';
+                state.countdownTimer = 3.0;
+                const cdOverlay = document.getElementById('countdown-overlay');
+                const cdText = document.getElementById('countdown-text');
+                cdOverlay.classList.remove('hidden');
+                cdText.textContent = '3';
+                sfx.countdown(false);
+            }
+        }
+
+        function endGame(endStatus) {
+            state.status = endStatus;
+            const isNewBest = savePersonalBestIfBetter();
+            document.getElementById('stat-best').textContent = loadPersonalBest(state.mode);
+
+            if (endStatus === 'FINISHED') sfx.finish();
+            else sfx.gameOver();
+
+            const overlay = document.getElementById('result-overlay');
+            const badge = document.getElementById('result-badge');
+            const title = document.getElementById('result-title');
+            const subtitle = document.getElementById('result-subtitle');
+            const mainLabel = document.getElementById('res-main-label');
+            const mainVal = document.getElementById('res-main-val');
+
+            badge.classList.toggle('hidden', !isNewBest);
+
+            if (state.mode === '40L') {
+                title.textContent = endStatus === 'FINISHED' ? '40 LINES CLEAR!' : 'TOP OUT';
+                title.className = endStatus === 'FINISHED'
+                    ? 'text-2xl sm:text-3xl font-black tracking-tight text-emerald-400 mb-1'
+                    : 'text-2xl sm:text-3xl font-black tracking-tight text-rose-400 mb-1';
+                subtitle.textContent = endStatus === 'FINISHED' ? '40줄 스프린트 완주!' : '블록이 천장에 닿았습니다';
+                mainLabel.textContent = 'FINAL TIME';
+                mainVal.textContent = endStatus === 'FINISHED' ? formatTime(state.elapsedMs) : 'DNF';
+            } else if (state.mode === 'BLITZ') {
+                title.textContent = endStatus === 'FINISHED' ? 'TIME UP!' : 'TOP OUT';
+                title.className = 'text-2xl sm:text-3xl font-black tracking-tight text-amber-400 mb-1';
+                subtitle.textContent = '2분 블리츠 최종 결과';
+                mainLabel.textContent = 'FINAL SCORE';
+                mainVal.textContent = state.score.toLocaleString();
+            } else {
+                title.textContent = 'SESSION SUMMARY';
+                subtitle.textContent = '젠 모드 결과';
+                mainLabel.textContent = 'LINES CLEARED';
+                mainVal.textContent = state.linesCleared;
+            }
+
+            const secs = Math.max(0.01, state.elapsedMs / 1000);
+            document.getElementById('res-pps').textContent = (state.piecesLocked / secs).toFixed(2);
+            document.getElementById('res-pieces-lines').textContent = `${state.piecesLocked} / ${state.linesCleared}`;
+            document.getElementById('res-combo').textContent = state.maxCombo;
+            document.getElementById('res-specials').textContent = `${state.quads} / ${state.tSpins}`;
+
+            overlay.classList.remove('hidden');
+        }
+
+        // --- 9. SIMULATION UPDATE (DAS/ARR, GRAVITY, LOCK DELAY) ---
+        function getGravityCellsPerSec(level) {
+            // Standard Guideline-like gravity curve (cells per second)
+            const table = [
+                1.0, 1.3, 1.7, 2.2, 2.9,
+                3.8, 5.0, 6.6, 8.8, 11.8,
+                15.5, 20.0, 26.0, 34.0, 45.0,
+                60.0, 80.0, 110.0, 150.0, 1200.0
+            ];
+            return table[Math.min(level - 1, table.length - 1)];
+        }
+
+        function updateSimulation(dt) {
+            if (state.lockFlashTimer > 0) {
+                state.lockFlashTimer = Math.max(0, state.lockFlashTimer - dt);
+            }
+
+            if (state.status === 'COUNTDOWN') {
+                const prevInt = Math.ceil(state.countdownTimer);
+                state.countdownTimer -= dt;
+                const curInt = Math.ceil(state.countdownTimer);
+
+                const cdText = document.getElementById('countdown-text');
+                if (curInt > 0 && curInt !== prevInt) {
+                    cdText.textContent = curInt.toString();
+                    sfx.countdown(false);
+                } else if (state.countdownTimer <= 0) {
+                    state.status = 'PLAYING';
+                    document.getElementById('countdown-overlay').classList.add('hidden');
+                    sfx.countdown(true);
+                }
+                return;
+            }
+
+            if (state.status !== 'PLAYING' || !state.active) return;
+
+            // Update Timers
+            const dtMs = dt * 1000;
+            state.elapsedMs += dtMs;
+            if (state.mode === 'BLITZ') {
+                state.blitzTimeLeftMs -= dtMs;
+                if (state.blitzTimeLeftMs <= 0) {
+                    state.blitzTimeLeftMs = 0;
+                    endGame('FINISHED');
+                    return;
+                }
+            }
+
+            // Horizontal DAS / ARR processing
+            if (input.dir !== 0) {
+                if (!input.dasCharged) {
+                    input.dasTimer += dtMs;
+                    if (input.dasTimer >= handling.das) {
+                        input.dasCharged = true;
+                        input.arrTimer = 0;
+                        if (handling.arr === 0) {
+                            while (moveHorizontal(input.dir)) {}
+                            sfx.move();
+                        } else if (moveHorizontal(input.dir)) {
+                            sfx.move();
+                        }
+                    }
+                } else {
+                    if (handling.arr === 0) {
+                        if (moveHorizontal(input.dir)) {
+                            while (moveHorizontal(input.dir)) {}
+                            sfx.move();
+                        }
+                    } else {
+                        input.arrTimer += dtMs;
+                        while (input.arrTimer >= handling.arr) {
+                            input.arrTimer -= handling.arr;
+                            if (moveHorizontal(input.dir)) {
+                                sfx.move();
+                            } else {
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Gravity & Soft Drop
+            const p = state.active;
+            let speed = getGravityCellsPerSec(state.level);
+            if (input.down) {
+                if (handling.sdf >= 41) {
+                    // Instant Soft Drop (Infinite SDF)
+                    const gy = getGhostY();
+                    const dist = gy - p.y;
+                    if (dist > 0) {
+                        state.score += dist;
+                        p.y = gy;
+                        p.lastMoveWasRotate = false;
+                        resetLockDelayIfGrounded();
+                        sfx.softDrop();
+                    }
+                } else {
+                    speed = Math.max(speed * handling.sdf, handling.sdf * 1.6);
+                }
+            }
+
+            state.gravityAcc += speed * dt;
+            while (state.gravityAcc >= 1) {
+                state.gravityAcc -= 1;
+                if (isValidPosition(p.type, p.rot, p.x, p.y + 1)) {
+                    p.y++;
+                    p.lastMoveWasRotate = false;
+                    if (input.down) {
+                        state.score += 1;
+                        sfx.softDrop();
+                    }
+                    if (p.y > p.lowestY) {
+                        p.lowestY = p.y;
+                        p.lockResets = 0;
+                        p.lockTimer = 0;
+                    }
+                } else {
+                    state.gravityAcc = 0;
+                    break;
+                }
+            }
+
+            // Lock Delay (Standard 500ms when resting on stack/floor)
+            const isGrounded = !isValidPosition(p.type, p.rot, p.x, p.y + 1);
+            if (isGrounded) {
+                p.lockTimer += dtMs;
+                if (p.lockTimer >= 500) {
+                    lockPiece();
+                }
+            } else {
+                p.lockTimer = 0;
+            }
+        }
+
+        // --- 10. CANVAS RENDERING (DPR-AWARE & RESPONSIVE) ---
+        const boardCanvas = document.getElementById('board-canvas');
+        const boardCtx = boardCanvas.getContext('2d');
+        const holdCanvas = document.getElementById('hold-canvas');
+        const holdCtx = holdCanvas.getContext('2d');
+        const nextCanvas = document.getElementById('next-canvas');
+        const nextCtx = nextCanvas.getContext('2d');
+
+        let cellSize = 30;
+
+        function resizeCanvases() {
+            const dpr = window.devicePixelRatio || 1;
+            const vh = window.innerHeight;
+            const vw = window.innerWidth;
+
+            // Compute optimal cell size for desktop and mobile screens
+            const reservedHeight = vw < 640 ? 225 : 135;
+            const maxBoardHeight = Math.max(320, vh - reservedHeight);
+            const maxBoardWidth = vw < 640 ? vw * 0.50 : 340;
+
+            cellSize = Math.floor(Math.min(maxBoardHeight / VISIBLE_ROWS, maxBoardWidth / COLS));
+            cellSize = Math.max(18, Math.min(36, cellSize));
+
+            const cssW = cellSize * COLS;
+            const cssH = cellSize * VISIBLE_ROWS;
+
+            boardCanvas.style.width = `${cssW}px`;
+            boardCanvas.style.height = `${cssH}px`;
+            boardCanvas.width = Math.floor(cssW * dpr);
+            boardCanvas.height = Math.floor(cssH * dpr);
+            boardCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvases);
+
+        function drawMino(ctx, x, y, size, type, alpha = 1.0, isGhost = false) {
+            const palette = PIECE_COLORS[type];
+            if (!palette) return;
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+
+            if (isGhost) {
+                ctx.strokeStyle = palette.fill;
+                ctx.lineWidth = 2;
+                ctx.fillStyle = palette.fill + '22';
+                const pad = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(x + pad, y + pad, size - pad * 2, size - pad * 2, 4);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+                return;
+            }
+
+            // Base block fill
+            ctx.fillStyle = palette.fill;
+            ctx.fillRect(x + 0.5, y + 0.5, size - 1, size - 1);
+
+            // Top & Left bevel highlight
+            const bevel = Math.max(2, size * 0.13);
+            ctx.fillStyle = palette.light;
+            ctx.beginPath();
+            ctx.moveTo(x + 0.5, y + 0.5);
+            ctx.lineTo(x + size - 0.5, y + 0.5);
+            ctx.lineTo(x + size - bevel, y + bevel);
+            ctx.lineTo(x + bevel, y + bevel);
+            ctx.lineTo(x + bevel, y + size - bevel);
+            ctx.lineTo(x + 0.5, y + size - 0.5);
+            ctx.closePath();
+            ctx.fill();
+
+            // Bottom & Right shadow bevel
+            ctx.fillStyle = palette.dark;
+            ctx.beginPath();
+            ctx.moveTo(x + size - 0.5, y + size - 0.5);
+            ctx.lineTo(x + 0.5, y + size - 0.5);
+            ctx.lineTo(x + bevel, y + size - bevel);
+            ctx.lineTo(x + size - bevel, y + size - bevel);
+            ctx.lineTo(x + size - bevel, y + bevel);
+            ctx.lineTo(x + size - 0.5, y + 0.5);
+            ctx.closePath();
+            ctx.fill();
+
+            // Subtle inner gloss
+            ctx.fillStyle = 'rgba(255,255,255,0.08)';
+            ctx.fillRect(x + bevel, y + bevel, size - bevel * 2, (size - bevel * 2) * 0.45);
+
+            ctx.restore();
+        }
+
+        function renderBoard() {
+            const w = cellSize * COLS;
+            const h = cellSize * VISIBLE_ROWS;
+
+            // Clear background
+            boardCtx.fillStyle = '#09090d';
+            boardCtx.fillRect(0, 0, w, h);
+
+            // Subtle Grid Lines
+            boardCtx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+            boardCtx.lineWidth = 1;
+            boardCtx.beginPath();
+            for (let c = 1; c < COLS; c++) {
+                boardCtx.moveTo(c * cellSize, 0);
+                boardCtx.lineTo(c * cellSize, h);
+            }
+            for (let r = 1; r < VISIBLE_ROWS; r++) {
+                boardCtx.moveTo(0, r * cellSize);
+                boardCtx.lineTo(w, r * cellSize);
+            }
+            boardCtx.stroke();
+
+            // Render Locked Matrix (rows BUFFER_ROWS .. TOTAL_ROWS - 1)
+            for (let r = BUFFER_ROWS; r < TOTAL_ROWS; r++) {
+                const visR = r - BUFFER_ROWS;
+                for (let c = 0; c < COLS; c++) {
+                    const cellType = state.grid[r][c];
+                    if (cellType) {
+                        drawMino(boardCtx, c * cellSize, visR * cellSize, cellSize, cellType);
+                    }
+                }
+            }
+
+            // Lock Flash White Overlay
+            if (state.lockFlashTimer > 0) {
+                boardCtx.fillStyle = `rgba(255, 255, 255, ${(state.lockFlashTimer / 0.14) * 0.45})`;
+                for (const [cx, cy] of state.lockedCellsFlash) {
+                    if (cy >= BUFFER_ROWS) {
+                        boardCtx.fillRect(cx * cellSize, (cy - BUFFER_ROWS) * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+
+            // Render Ghost & Active Piece
+            if (state.active && state.status !== 'GAMEOVER') {
+                const p = state.active;
+                const ghostY = getGhostY();
+
+                // Ghost Piece
+                if (ghostY !== p.y) {
+                    const ghostCells = getCells(p.type, p.rot, p.x, ghostY);
+                    for (const [cx, cy] of ghostCells) {
+                        if (cy >= BUFFER_ROWS) {
+                            drawMino(boardCtx, cx * cellSize, (cy - BUFFER_ROWS) * cellSize, cellSize, p.type, 0.65, true);
+                        }
+                    }
+                }
+
+                // Active Piece (dims slightly as lock timer progresses)
+                const lockProgress = Math.min(1, p.lockTimer / 500);
+                const activeAlpha = 1.0 - lockProgress * 0.25;
+                const activeCells = getCells(p.type, p.rot, p.x, p.y);
+                for (const [cx, cy] of activeCells) {
+                    if (cy >= BUFFER_ROWS - 1) {
+                        drawMino(boardCtx, cx * cellSize, (cy - BUFFER_ROWS) * cellSize, cellSize, p.type, activeAlpha, false);
+                    }
+                }
+            }
+        }
+
+        function drawMiniPiece(ctx, type, centerX, centerY, blockSize, dimmed = false) {
+            if (!type) return;
+            const shape = SHAPES[type][0];
+            let minX = 4, maxX = 0, minY = 4, maxY = 0;
+            for (const [dx, dy] of shape) {
+                if (dx < minX) minX = dx;
+                if (dx > maxX) maxX = dx;
+                if (dy < minY) minY = dy;
+                if (dy > maxY) maxY = dy;
+            }
+            const pw = (maxX - minX + 1) * blockSize;
+            const ph = (maxY - minY + 1) * blockSize;
+            const offsetX = centerX - pw / 2 - minX * blockSize;
+            const offsetY = centerY - ph / 2 - minY * blockSize;
+
+            for (const [dx, dy] of shape) {
+                drawMino(ctx, offsetX + dx * blockSize, offsetY + dy * blockSize, blockSize, type, dimmed ? 0.35 : 1.0);
+            }
+        }
+
+        function renderSideCanvases() {
+            // Hold Canvas
+            holdCtx.clearRect(0, 0, holdCanvas.width, holdCanvas.height);
+            if (state.holdPiece && state.status !== 'PAUSED') {
+                drawMiniPiece(holdCtx, state.holdPiece, holdCanvas.width / 2, holdCanvas.height / 2, 22, !state.canHold);
+            }
+
+            // Next 5 Canvas
+            nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+            if (state.status !== 'PAUSED') {
+                const slotHeight = nextCanvas.height / 5;
+                state.nextQueue.slice(0, 5).forEach((type, idx) => {
+                    const bSize = idx === 0 ? 22 : 18;
+                    drawMiniPiece(nextCtx, type, nextCanvas.width / 2, slotHeight * idx + slotHeight / 2, bSize, false);
+                });
+            }
+        }
+
+        function updateHUD() {
+            if (state.mode === '40L') {
+                document.getElementById('stat-primary-value').textContent = Math.max(0, 40 - state.linesCleared);
+                document.getElementById('stat-time').textContent = formatTime(state.elapsedMs);
+            } else if (state.mode === 'BLITZ') {
+                document.getElementById('stat-primary-value').textContent = state.score.toLocaleString();
+                document.getElementById('stat-time').textContent = formatTime(state.blitzTimeLeftMs);
+            } else {
+                document.getElementById('stat-primary-value').textContent = state.linesCleared;
+                document.getElementById('stat-time').textContent = formatTime(state.elapsedMs);
+            }
+
+            const secs = Math.max(0.01, state.elapsedMs / 1000);
+            const pps = state.elapsedMs > 200 ? (state.piecesLocked / secs).toFixed(2) : '0.00';
+            document.getElementById('stat-pps').textContent = pps;
+            document.getElementById('stat-pieces').textContent = state.piecesLocked;
+            document.getElementById('stat-score').textContent = state.score.toLocaleString();
+        }
+
+        // --- 11. INPUT HANDLING (KEYBOARD & MOBILE TOUCH) ---
         window.addEventListener('keydown', (e) => {
-            // Handle live preview inside settings modal
+            // Handle settings modal & key rebinding
             if (!document.getElementById('settings-modal').classList.contains('hidden')) {
-                if (e.code === 'Escape' || e.code === 'Enter') {
+                if (listeningBind) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const { action, index } = listeningBind;
+                    // Remove this key from other actions if duplicated (except pause/restart)
+                    Object.keys(keybinds).forEach(act => {
+                        keybinds[act] = keybinds[act].filter((k, i) => !(act === action && i === index) && k !== e.code);
+                    });
+                    if (index < keybinds[action].length) {
+                        keybinds[action][index] = e.code;
+                    } else {
+                        keybinds[action].push(e.code);
+                    }
+                    listeningBind = null;
+                    saveAllSettings();
+                    renderKeybindList();
+                    showSettingsToast(`'${formatKeyCode(e.code)}' 키로 변경 및 자동 저장되었습니다.`);
+                    return;
+                }
+
+                if (e.code === 'Escape') {
                     e.preventDefault();
                     closeSettingsModal();
                     return;
                 }
-                if (['ArrowLeft', 'ArrowRight'].includes(e.code)) {
+                if (keybinds.moveLeft.includes(e.code) || keybinds.moveRight.includes(e.code)) {
                     e.preventDefault();
                     if (e.repeat) return;
-                    const d = e.code === 'ArrowLeft' ? -1 : 1;
+                    const d = keybinds.moveLeft.includes(e.code) ? -1 : 1;
                     testInput.dir = d;
                     testInput.dasTimer = 0;
                     testInput.arrTimer = 0;
@@ -1767,7 +1835,7 @@
             }
 
             // Pause / Resume shortcuts
-            if (e.code === 'Escape' || e.code === 'KeyP') {
+            if (keybinds.pause.includes(e.code)) {
                 e.preventDefault();
                 if (state.status === 'PAUSED') {
                     resumeGame();
@@ -1777,7 +1845,7 @@
                 return;
             }
 
-            if (e.code === 'KeyR') {
+            if (keybinds.restart.includes(e.code)) {
                 e.preventDefault();
                 resetGame();
                 return;
@@ -1785,85 +1853,74 @@
 
             if (state.status !== 'PLAYING') return;
 
-            if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(e.code)) {
+            const allGameKeys = [
+                ...keybinds.moveLeft, ...keybinds.moveRight, ...keybinds.softDrop,
+                ...keybinds.hardDrop, ...keybinds.rotateCW, ...keybinds.rotateCCW,
+                ...keybinds.rotate180, ...keybinds.hold
+            ];
+            if (allGameKeys.includes(e.code)) {
                 e.preventDefault();
             }
 
             if (e.repeat) return;
 
-            switch (e.code) {
-                case 'ArrowLeft':
-                    input.left = true;
-                    input.dir = -1;
-                    input.dasTimer = 0;
-                    input.arrTimer = 0;
-                    input.dasCharged = false;
-                    if (moveHorizontal(-1)) sfx.move();
-                    break;
-                case 'ArrowRight':
-                    input.right = true;
-                    input.dir = 1;
-                    input.dasTimer = 0;
-                    input.arrTimer = 0;
-                    input.dasCharged = false;
-                    if (moveHorizontal(1)) sfx.move();
-                    break;
-                case 'ArrowDown':
-                    input.down = true;
-                    break;
-                case 'Space':
-                    hardDrop();
-                    break;
-                case 'ArrowUp':
-                    rotatePiece(1);
-                    break;
-                case 'KeyX':
-                case 'KeyZ':
-                case 'ControlLeft':
-                case 'ControlRight':
-                    rotatePiece(-1);
-                    break;
-                case 'KeyA':
-                    rotatePiece(2);
-                    break;
-                case 'KeyC':
-                case 'ShiftLeft':
-                case 'ShiftRight':
-                    holdCurrentPiece();
-                    break;
+            if (keybinds.moveLeft.includes(e.code)) {
+                if (input.left) return;
+                input.left = true;
+                input.dir = -1;
+                input.dasTimer = 0;
+                input.arrTimer = 0;
+                input.dasCharged = false;
+                if (moveHorizontal(-1)) sfx.move();
+            } else if (keybinds.moveRight.includes(e.code)) {
+                if (input.right) return;
+                input.right = true;
+                input.dir = 1;
+                input.dasTimer = 0;
+                input.arrTimer = 0;
+                input.dasCharged = false;
+                if (moveHorizontal(1)) sfx.move();
+            } else if (keybinds.softDrop.includes(e.code)) {
+                input.down = true;
+            } else if (keybinds.hardDrop.includes(e.code)) {
+                hardDrop();
+            } else if (keybinds.rotateCW.includes(e.code)) {
+                rotatePiece(1);
+            } else if (keybinds.rotateCCW.includes(e.code)) {
+                rotatePiece(-1);
+            } else if (keybinds.rotate180.includes(e.code)) {
+                rotatePiece(2);
+            } else if (keybinds.hold.includes(e.code)) {
+                holdCurrentPiece();
             }
         });
 
         window.addEventListener('keyup', (e) => {
-            if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+            if (keybinds.moveLeft.includes(e.code) || keybinds.moveRight.includes(e.code)) {
                 testInput.dir = 0;
                 testInput.dasTimer = 0;
                 testInput.dasCharged = false;
             }
-            switch (e.code) {
-                case 'ArrowLeft':
-                    input.left = false;
-                    if (input.right) {
-                        input.dir = 1;
-                        input.dasTimer = 0;
-                        input.dasCharged = false;
-                    } else {
-                        input.dir = 0;
-                    }
-                    break;
-                case 'ArrowRight':
-                    input.right = false;
-                    if (input.left) {
-                        input.dir = -1;
-                        input.dasTimer = 0;
-                        input.dasCharged = false;
-                    } else {
-                        input.dir = 0;
-                    }
-                    break;
-                case 'ArrowDown':
-                    input.down = false;
-                    break;
+            if (keybinds.moveLeft.includes(e.code)) {
+                input.left = false;
+                if (input.right) {
+                    input.dir = 1;
+                    input.dasTimer = 0;
+                    input.dasCharged = false;
+                } else {
+                    input.dir = 0;
+                }
+            } else if (keybinds.moveRight.includes(e.code)) {
+                input.right = false;
+                if (input.left) {
+                    input.dir = -1;
+                    input.dasTimer = 0;
+                    input.dasCharged = false;
+                } else {
+                    input.dir = 0;
+                }
+            } else if (keybinds.softDrop.includes(e.code)) {
+                input.down = false;
             }
         });
 
@@ -1932,6 +1989,104 @@
             document.getElementById('val-sdf').textContent = handling.sdf >= 41 ? '∞ (즉시 바닥)' : `${handling.sdf}x`;
         }
 
+        function showSettingsToast(msg, isError = false) {
+            const toast = document.getElementById('settings-toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.className = isError
+                ? 'px-5 py-2.5 bg-rose-500/20 border-t border-rose-500/30 text-rose-300 text-xs font-bold text-center'
+                : 'px-5 py-2.5 bg-emerald-500/20 border-t border-emerald-500/30 text-emerald-300 text-xs font-bold text-center';
+            toast.classList.remove('hidden');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function renderKeybindList() {
+            const container = document.getElementById('keybind-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            KEYBIND_LABELS.forEach(({ action, label }) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 bg-[#1c1c28] px-3 py-2 rounded-xl border border-white/5';
+
+                const nameEl = document.createElement('span');
+                nameEl.className = 'text-xs font-bold text-slate-200';
+                nameEl.textContent = label;
+                row.appendChild(nameEl);
+
+                const keysWrap = document.createElement('div');
+                keysWrap.className = 'flex flex-wrap items-center justify-end gap-1.5';
+
+                const codes = keybinds[action] || [];
+                codes.forEach((code, idx) => {
+                    const isListening = listeningBind && listeningBind.action === action && listeningBind.index === idx;
+                    const pill = document.createElement('div');
+                    pill.className = 'flex items-center rounded-lg overflow-hidden border ' +
+                        (isListening ? 'border-amber-400 bg-amber-500/20 animate-pulse' : 'border-white/15 bg-[#12121a]');
+
+                    const btn = document.createElement('button');
+                    btn.className = 'px-2.5 py-1 text-[11px] font-mono-num font-bold ' +
+                        (isListening ? 'text-amber-300' : 'text-violet-300 hover:text-white');
+                    btn.textContent = isListening ? '키 입력 대기...' : formatKeyCode(code);
+                    btn.addEventListener('click', () => {
+                        listeningBind = { action, index: idx };
+                        renderKeybindList();
+                    });
+                    pill.appendChild(btn);
+
+                    if (codes.length > 1) {
+                        const delBtn = document.createElement('button');
+                        delBtn.className = 'px-1.5 py-1 text-[10px] text-slate-500 hover:text-rose-400 border-l border-white/10';
+                        delBtn.textContent = '×';
+                        delBtn.title = '보조 키 삭제';
+                        delBtn.addEventListener('click', () => {
+                            keybinds[action].splice(idx, 1);
+                            listeningBind = null;
+                            saveAllSettings();
+                            renderKeybindList();
+                        });
+                        pill.appendChild(delBtn);
+                    }
+                    keysWrap.appendChild(pill);
+                });
+
+                // Add secondary key button (max 3 keys per action)
+                if (codes.length < 3) {
+                    const isAdding = listeningBind && listeningBind.action === action && listeningBind.index === codes.length;
+                    const addBtn = document.createElement('button');
+                    addBtn.className = 'px-2 py-1 rounded-lg border text-[11px] font-bold transition-colors ' +
+                        (isAdding ? 'border-amber-400 bg-amber-500/20 text-amber-300 animate-pulse' : 'border-white/10 bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white');
+                    addBtn.textContent = isAdding ? '키 입력...' : '+';
+                    addBtn.title = '보조 키 추가';
+                    addBtn.addEventListener('click', () => {
+                        listeningBind = { action, index: codes.length };
+                        renderKeybindList();
+                    });
+                    keysWrap.appendChild(addBtn);
+                }
+
+                row.appendChild(keysWrap);
+                container.appendChild(row);
+            });
+        }
+
+        function switchSettingsTab(tab) {
+            listeningBind = null;
+            const isHandling = tab === 'handling';
+            document.getElementById('panel-handling').classList.toggle('hidden', !isHandling);
+            document.getElementById('panel-keybinds').classList.toggle('hidden', isHandling);
+
+            document.getElementById('tab-handling').className = isHandling
+                ? 'px-3.5 py-2 text-xs font-extrabold border-b-2 border-violet-500 text-white transition-colors'
+                : 'px-3.5 py-2 text-xs font-extrabold border-b-2 border-transparent text-slate-400 hover:text-white transition-colors';
+            document.getElementById('tab-keybinds').className = !isHandling
+                ? 'px-3.5 py-2 text-xs font-extrabold border-b-2 border-violet-500 text-white transition-colors'
+                : 'px-3.5 py-2 text-xs font-extrabold border-b-2 border-transparent text-slate-400 hover:text-white transition-colors';
+
+            if (!isHandling) renderKeybindList();
+        }
+
         function syncZenControlsUI() {
             const lvEl = document.getElementById('zen-lv-val');
             const autoBtn = document.getElementById('zen-auto-btn');
@@ -1948,33 +2103,86 @@
             if (state.status === 'PLAYING' || state.status === 'COUNTDOWN') {
                 pauseGame();
             }
+            listeningBind = null;
             testInput.x = 4;
             testInput.dir = 0;
             renderHandlingTestTrack();
             syncHandlingUI();
+            renderKeybindList();
+            document.getElementById('import-box').classList.add('hidden');
             settingsModal.classList.remove('hidden');
         }
 
         function closeSettingsModal() {
-            localStorage.setItem('tetrio_solo_handling', JSON.stringify(handling));
+            listeningBind = null;
+            saveAllSettings();
             testInput.dir = 0;
             settingsModal.classList.add('hidden');
         }
 
         inputDas.addEventListener('input', (e) => {
             handling.das = parseInt(e.target.value, 10);
-            localStorage.setItem('tetrio_solo_handling', JSON.stringify(handling));
+            saveAllSettings();
             syncHandlingUI();
         });
         inputArr.addEventListener('input', (e) => {
             handling.arr = parseInt(e.target.value, 10);
-            localStorage.setItem('tetrio_solo_handling', JSON.stringify(handling));
+            saveAllSettings();
             syncHandlingUI();
         });
         inputSdf.addEventListener('input', (e) => {
             handling.sdf = parseInt(e.target.value, 10);
-            localStorage.setItem('tetrio_solo_handling', JSON.stringify(handling));
+            saveAllSettings();
             syncHandlingUI();
+        });
+
+        document.getElementById('tab-handling').addEventListener('click', () => switchSettingsTab('handling'));
+        document.getElementById('tab-keybinds').addEventListener('click', () => switchSettingsTab('keybinds'));
+
+        document.getElementById('btn-reset-settings').addEventListener('click', () => {
+            listeningBind = null;
+            handling = { ...DEFAULT_HANDLING };
+            keybinds = JSON.parse(JSON.stringify(DEFAULT_KEYBINDS));
+            saveAllSettings();
+            syncHandlingUI();
+            renderKeybindList();
+            showSettingsToast('감도와 키 설정이 기본값으로 초기화되었습니다.');
+        });
+
+        document.getElementById('btn-export-settings').addEventListener('click', () => {
+            const payload = btoa(JSON.stringify({ handling, keybinds }));
+            const temp = document.createElement('textarea');
+            temp.value = payload;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showSettingsToast('설정 코드가 클립보드에 복사되었습니다!');
+        });
+
+        document.getElementById('btn-import-settings').addEventListener('click', () => {
+            const box = document.getElementById('import-box');
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                document.getElementById('import-code-input').focus();
+            }
+        });
+
+        document.getElementById('btn-apply-import').addEventListener('click', () => {
+            try {
+                const raw = document.getElementById('import-code-input').value.trim();
+                const parsed = JSON.parse(atob(raw));
+                if (parsed.handling) handling = { ...DEFAULT_HANDLING, ...parsed.handling };
+                if (parsed.keybinds) keybinds = { ...DEFAULT_KEYBINDS, ...parsed.keybinds };
+                saveAllSettings();
+                syncHandlingUI();
+                renderKeybindList();
+                document.getElementById('import-code-input').value = '';
+                document.getElementById('import-box').classList.add('hidden');
+                showSettingsToast('설정 코드를 성공적으로 불러왔습니다!');
+            } catch (err) {
+                showSettingsToast('올바르지 않은 설정 코드입니다.', true);
+            }
         });
 
         document.getElementById('btn-settings').addEventListener('click', openSettingsModal);
@@ -2068,6 +2276,7 @@
 
         window.onload = function () {
             resizeCanvases();
+            syncControlsGuide();
             resetGame('40L');
             lastFrameTime = performance.now();
             requestAnimationFrame(gameLoop);
