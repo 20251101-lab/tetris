@@ -405,8 +405,8 @@
                         <label class="text-xs font-extrabold text-slate-200">양옆 첫 반응 지연 (DAS)</label>
                         <span id="val-das" class="text-xs font-mono-num font-bold text-violet-400 bg-violet-500/15 px-2 py-0.5 rounded">133 ms (8.0F)</span>
                     </div>
-                    <input type="range" id="input-das" min="17" max="300" step="1" value="133" class="w-full">
-                    <p class="text-[11px] text-slate-400 mt-1">← / → 키를 꾹 눌렀을 때 연속 이동이 시작되기까지의 대기 시간입니다. (낮을수록 빠름)</p>
+                    <input type="range" id="input-das" min="10" max="300" step="1" value="133" class="w-full">
+                    <p class="text-[11px] text-slate-400 mt-1">← / → 키를 꾹 눌렀을 때 연속 이동이 시작되기까지의 대기 시간입니다. (낮을수록 즉각 반응)</p>
                 </div>
 
                 <!-- ARR -->
@@ -415,8 +415,8 @@
                         <label class="text-xs font-extrabold text-slate-200">양옆 연속 이동 속도 (ARR)</label>
                         <span id="val-arr" class="text-xs font-mono-num font-bold text-cyan-400 bg-cyan-500/15 px-2 py-0.5 rounded">10 ms (0.6F)</span>
                     </div>
-                    <input type="range" id="input-arr" min="0" max="80" step="1" value="10" class="w-full">
-                    <p class="text-[11px] text-slate-400 mt-1">← / → 연속 이동 시 한 칸씩 움직이는 간격입니다. (0ms = 즉시 벽까지 이동)</p>
+                    <input type="range" id="input-arr" min="0" max="100" step="1" value="10" class="w-full">
+                    <p class="text-[11px] text-slate-400 mt-1">← / → 연속 이동 시 한 칸씩 움직이는 간격입니다. (0ms = 벽 끝까지 순간이동)</p>
                 </div>
 
                 <!-- SDF -->
@@ -426,28 +426,17 @@
                         <span id="val-sdf" class="text-xs font-mono-num font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded">20x</span>
                     </div>
                     <input type="range" id="input-sdf" min="5" max="41" step="1" value="20" class="w-full">
-                    <p class="text-[11px] text-slate-400 mt-1">↓ 키를 누를 때 블록이 아래로 내려가는 배속입니다. (최대치 41 = ∞ 즉시 바닥으로)</p>
+                    <p class="text-[11px] text-slate-400 mt-1">↓ 키를 누를 때 아래로 떨어지는 속도입니다. (최대치 41 = ∞ 즉시 바닥으로)</p>
                 </div>
 
-                <!-- Zen Mode Gravity Progression Setting -->
-                <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
-                    <div>
-                        <div class="text-xs font-extrabold text-slate-200">ZEN 모드 중력 자동 증가</div>
-                        <p class="text-[11px] text-slate-400 mt-0.5">라인을 10줄 지울 때마다 낙하 속도(Lv)가 1단계씩 빨라집니다.</p>
+                <!-- Live Handling Test Strip inside Modal -->
+                <div class="bg-[#0e0e15] border border-white/10 rounded-xl p-3">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-[10px] font-extrabold tracking-wider text-violet-300">실시간 감도 테스트 (여기서 ← / → 키를 눌러보세요)</span>
+                        <span id="test-pos-label" class="text-[10px] font-mono-num text-slate-400">5 / 10</span>
                     </div>
-                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                        <input type="checkbox" id="input-zen-auto" class="sr-only peer">
-                        <div class="w-10 h-5 bg-[#232332] rounded-full peer peer-checked:bg-violet-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
-                    </label>
-                </div>
-
-                <!-- Presets -->
-                <div class="pt-3 border-t border-white/10">
-                    <div class="text-[11px] font-bold text-slate-400 mb-2">빠른 프리셋 적용</div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button data-preset="default" class="preset-btn py-2 px-2 rounded-lg bg-[#20202e] hover:bg-[#2a2a3d] border border-white/10 text-xs font-bold text-slate-200">표준 (기본)</button>
-                        <button data-preset="fast" class="preset-btn py-2 px-2 rounded-lg bg-[#20202e] hover:bg-[#2a2a3d] border border-white/10 text-xs font-bold text-violet-300">고속 (중수)</button>
-                        <button data-preset="pro" class="preset-btn py-2 px-2 rounded-lg bg-[#20202e] hover:bg-[#2a2a3d] border border-white/10 text-xs font-bold text-cyan-300">초고속 (0 ARR)</button>
+                    <div class="grid grid-cols-10 gap-1 h-5 bg-[#171722] p-1 rounded-lg" id="handling-test-track">
+                        <!-- 10 cells rendered by JS -->
                     </div>
                 </div>
             </div>
@@ -1271,7 +1260,9 @@
                         sfx.softDrop();
                     }
                 } else {
-                    speed = Math.max(speed * handling.sdf, 20);
+                    // Scale soft drop speed clearly from slow (10 cells/s) to ultra-fast (80 cells/s)
+                    const softDropCellsPerSec = handling.sdf * 2.2;
+                    speed = Math.max(speed * handling.sdf, softDropCellsPerSec);
                 }
             }
 
@@ -1699,35 +1690,106 @@
         }
 
         // --- 11. INPUT LISTENERS (KEYBOARD & TOUCH) ---
+        const testInput = { dir: 0, x: 4, dasTimer: 0, arrTimer: 0, dasCharged: false };
+
+        function renderHandlingTestTrack() {
+            const track = document.getElementById('handling-test-track');
+            const label = document.getElementById('test-pos-label');
+            if (!track) return;
+            if (track.children.length === 0) {
+                for (let i = 0; i < 10; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'rounded-sm transition-colors duration-75';
+                    track.appendChild(cell);
+                }
+            }
+            for (let i = 0; i < 10; i++) {
+                track.children[i].className = i === testInput.x
+                    ? 'rounded-sm bg-violet-500 shadow-[0_0_8px_rgba(139,92,246,0.9)]'
+                    : 'rounded-sm bg-white/5';
+            }
+            if (label) label.textContent = `${testInput.x + 1} / 10`;
+        }
+
+        function updateHandlingTest(dt) {
+            if (document.getElementById('settings-modal').classList.contains('hidden')) return;
+            if (testInput.dir === 0) return;
+
+            if (!testInput.dasCharged) {
+                testInput.dasTimer += dt * 1000;
+                if (testInput.dasTimer >= handling.das) {
+                    testInput.dasCharged = true;
+                    testInput.arrTimer = 0;
+                    if (handling.arr === 0) {
+                        testInput.x = testInput.dir === -1 ? 0 : 9;
+                    } else {
+                        testInput.x = Math.max(0, Math.min(9, testInput.x + testInput.dir));
+                    }
+                    renderHandlingTestTrack();
+                }
+            } else {
+                if (handling.arr === 0) {
+                    testInput.x = testInput.dir === -1 ? 0 : 9;
+                    renderHandlingTestTrack();
+                } else {
+                    testInput.arrTimer += dt * 1000;
+                    while (testInput.arrTimer >= handling.arr) {
+                        testInput.arrTimer -= handling.arr;
+                        const nextX = Math.max(0, Math.min(9, testInput.x + testInput.dir));
+                        if (nextX === testInput.x) break;
+                        testInput.x = nextX;
+                    }
+                    renderHandlingTestTrack();
+                }
+            }
+        }
+
         window.addEventListener('keydown', (e) => {
-            // Ignore when settings modal is open
+            // Handle live preview inside settings modal
             if (!document.getElementById('settings-modal').classList.contains('hidden')) {
-                if (e.code === 'Escape') closeSettingsModal();
-                return;
-            }
-
-            if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(e.code)) {
-                e.preventDefault();
-            }
-
-            if (e.repeat) return; // Ignore OS auto-repeat; we handle DAS/ARR ourselves!
-
-            // Pause / Resume toggle with Escape or P
-            if (e.code === 'Escape' || e.code === 'KeyP') {
-                if (state.status === 'PLAYING' || state.status === 'COUNTDOWN') {
-                    pauseGame();
-                } else if (state.status === 'PAUSED') {
-                    resumeGame();
+                if (e.code === 'Escape' || e.code === 'Enter') {
+                    e.preventDefault();
+                    closeSettingsModal();
+                    return;
+                }
+                if (['ArrowLeft', 'ArrowRight'].includes(e.code)) {
+                    e.preventDefault();
+                    if (e.repeat) return;
+                    const d = e.code === 'ArrowLeft' ? -1 : 1;
+                    testInput.dir = d;
+                    testInput.dasTimer = 0;
+                    testInput.arrTimer = 0;
+                    testInput.dasCharged = false;
+                    testInput.x = Math.max(0, Math.min(9, testInput.x + d));
+                    renderHandlingTestTrack();
                 }
                 return;
             }
 
-            if (e.code === 'KeyR' && state.status !== 'MENU') {
+            // Pause / Resume shortcuts
+            if (e.code === 'Escape' || e.code === 'KeyP') {
+                e.preventDefault();
+                if (state.status === 'PAUSED') {
+                    resumeGame();
+                } else if (state.status === 'PLAYING' || state.status === 'COUNTDOWN') {
+                    pauseGame();
+                }
+                return;
+            }
+
+            if (e.code === 'KeyR') {
+                e.preventDefault();
                 resetGame();
                 return;
             }
 
             if (state.status !== 'PLAYING') return;
+
+            if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(e.code)) {
+                e.preventDefault();
+            }
+
+            if (e.repeat) return;
 
             switch (e.code) {
                 case 'ArrowLeft':
@@ -1773,18 +1835,31 @@
         });
 
         window.addEventListener('keyup', (e) => {
+            if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+                testInput.dir = 0;
+                testInput.dasTimer = 0;
+                testInput.dasCharged = false;
+            }
             switch (e.code) {
                 case 'ArrowLeft':
                     input.left = false;
-                    input.dir = input.right ? 1 : 0;
-                    input.dasTimer = 0;
-                    input.dasCharged = false;
+                    if (input.right) {
+                        input.dir = 1;
+                        input.dasTimer = 0;
+                        input.dasCharged = false;
+                    } else {
+                        input.dir = 0;
+                    }
                     break;
                 case 'ArrowRight':
                     input.right = false;
-                    input.dir = input.left ? -1 : 0;
-                    input.dasTimer = 0;
-                    input.dasCharged = false;
+                    if (input.left) {
+                        input.dir = -1;
+                        input.dasTimer = 0;
+                        input.dasCharged = false;
+                    } else {
+                        input.dir = 0;
+                    }
                     break;
                 case 'ArrowDown':
                     input.down = false;
@@ -1792,17 +1867,24 @@
             }
         });
 
-        // Mobile Touch Buttons
+        // Mobile Touch Controls
         document.querySelectorAll('.touch-btn').forEach(btn => {
             const action = btn.dataset.touch;
-            btn.addEventListener('touchstart', (e) => {
+            const handleStart = (e) => {
                 e.preventDefault();
+                sfx.init();
                 if (state.status !== 'PLAYING') return;
                 if (action === 'left') {
-                    input.left = true; input.dir = -1; input.dasTimer = 0; input.dasCharged = false;
+                    input.left = true;
+                    input.dir = -1;
+                    input.dasTimer = 0;
+                    input.dasCharged = false;
                     if (moveHorizontal(-1)) sfx.move();
                 } else if (action === 'right') {
-                    input.right = true; input.dir = 1; input.dasTimer = 0; input.dasCharged = false;
+                    input.right = true;
+                    input.dir = 1;
+                    input.dasTimer = 0;
+                    input.dasCharged = false;
                     if (moveHorizontal(1)) sfx.move();
                 } else if (action === 'down') {
                     input.down = true;
@@ -1815,188 +1897,157 @@
                 } else if (action === 'harddrop') {
                     hardDrop();
                 }
-            }, { passive: false });
-
-            btn.addEventListener('touchend', (e) => {
+            };
+            const handleEnd = (e) => {
                 e.preventDefault();
-                if (action === 'left') { input.left = false; input.dir = input.right ? 1 : 0; }
-                if (action === 'right') { input.right = false; input.dir = input.left ? -1 : 0; }
-                if (action === 'down') { input.down = false; }
-            });
+                if (action === 'left') {
+                    input.left = false;
+                    input.dir = input.right ? 1 : 0;
+                } else if (action === 'right') {
+                    input.right = false;
+                    input.dir = input.left ? -1 : 0;
+                } else if (action === 'down') {
+                    input.down = false;
+                }
+            };
+            btn.addEventListener('touchstart', handleStart, { passive: false });
+            btn.addEventListener('touchend', handleEnd, { passive: false });
+            btn.addEventListener('mousedown', handleStart);
+            btn.addEventListener('mouseup', handleEnd);
         });
 
-        // --- 12. UI EVENT WIRING & SETTINGS MODAL ---
-        document.querySelectorAll('.mode-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                btn.blur();
-                resetGame(btn.dataset.mode);
-            });
-        });
-
-        document.getElementById('btn-restart').addEventListener('click', (e) => {
-            e.currentTarget.blur();
-            resetGame();
-        });
-
-        document.getElementById('btn-pause').addEventListener('click', (e) => {
-            e.currentTarget.blur();
-            if (state.status === 'PLAYING' || state.status === 'COUNTDOWN') {
-                pauseGame();
-            } else if (state.status === 'PAUSED') {
-                resumeGame();
-            }
-        });
-
-        document.getElementById('btn-resume').addEventListener('click', (e) => {
-            e.currentTarget.blur();
-            resumeGame();
-        });
-
-        document.getElementById('btn-pause-restart').addEventListener('click', (e) => {
-            e.currentTarget.blur();
-            resetGame();
-        });
-
-        document.getElementById('btn-pause-settings').addEventListener('click', (e) => {
-            e.currentTarget.blur();
-            openSettingsModal();
-        });
-
-        document.getElementById('btn-pause-menu').addEventListener('click', (e) => {
-            e.currentTarget.blur();
-            openMainMenu();
-        });
-
-        document.querySelectorAll('.menu-mode-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                e.currentTarget.blur();
-                resetGame(btn.dataset.selectMode);
-            });
-        });
-
-        // Auto-pause when switching browser tabs / losing window focus
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden && (state.status === 'PLAYING' || state.status === 'COUNTDOWN')) {
-                pauseGame();
-            }
-        });
-
-        document.getElementById('btn-play-again').addEventListener('click', (e) => {
-            e.currentTarget.blur();
-            resetGame();
-        });
-
-        // Sound Toggle
-        const btnSound = document.getElementById('btn-sound');
-        function updateSoundIcon() {
-            document.getElementById('icon-sound-on').classList.toggle('hidden', sfx.muted);
-            document.getElementById('icon-sound-off').classList.toggle('hidden', !sfx.muted);
-        }
-        updateSoundIcon();
-        btnSound.addEventListener('click', () => {
-            btnSound.blur();
-            sfx.toggleMute();
-            updateSoundIcon();
-        });
-
-        // Zen Level & Auto-Gravity Controls
-        function syncZenControlsUI() {
-            const lvValEl = document.getElementById('zen-lv-val');
-            const autoBtn = document.getElementById('zen-auto-btn');
-            const autoCheckbox = document.getElementById('input-zen-auto');
-            if (lvValEl) lvValEl.textContent = state.zenLevel;
-            if (autoBtn) {
-                autoBtn.textContent = state.zenAutoGravity ? '가속 ON' : '가속 OFF';
-                autoBtn.className = state.zenAutoGravity
-                    ? 'px-1.5 py-0.5 rounded bg-violet-600/40 border border-violet-400/40 text-[10px] font-bold text-violet-200 transition-colors'
-                    : 'px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-400 transition-colors';
-            }
-            if (autoCheckbox) autoCheckbox.checked = state.zenAutoGravity;
-        }
-
-        function setZenAutoGravity(enabled) {
-            state.zenAutoGravity = enabled;
-            localStorage.setItem('tetrio_solo_zen_auto', enabled);
-            if (enabled) {
-                // Anchor base level so current level stays smooth and increases every +10 lines from here
-                state.zenBaseLevel = Math.max(1, state.zenLevel - Math.floor(state.linesCleared / 10));
-            } else {
-                state.zenBaseLevel = state.zenLevel;
-            }
-            syncZenControlsUI();
-        }
-
-        document.getElementById('zen-auto-btn').addEventListener('click', (e) => {
-            e.currentTarget.blur();
-            setZenAutoGravity(!state.zenAutoGravity);
-        });
-
-        document.getElementById('zen-lv-down').addEventListener('click', (e) => {
-            e.currentTarget.blur();
-            state.zenLevel = Math.max(1, state.zenLevel - 1);
-            state.zenBaseLevel = Math.max(1, state.zenLevel - (state.zenAutoGravity ? Math.floor(state.linesCleared / 10) : 0));
-            state.level = state.zenLevel;
-            syncZenControlsUI();
-        });
-        document.getElementById('zen-lv-up').addEventListener('click', (e) => {
-            e.currentTarget.blur();
-            state.zenLevel = Math.min(20, state.zenLevel + 1);
-            state.zenBaseLevel = Math.max(1, state.zenLevel - (state.zenAutoGravity ? Math.floor(state.linesCleared / 10) : 0));
-            state.level = state.zenLevel;
-            syncZenControlsUI();
-        });
-
-        // Handling Modal Logic
+        // --- 12. UI & SETTINGS MODAL BINDINGS ---
         const settingsModal = document.getElementById('settings-modal');
         const inputDas = document.getElementById('input-das');
         const inputArr = document.getElementById('input-arr');
         const inputSdf = document.getElementById('input-sdf');
-        const inputZenAuto = document.getElementById('input-zen-auto');
 
         function syncHandlingUI() {
             inputDas.value = handling.das;
             inputArr.value = handling.arr;
             inputSdf.value = handling.sdf;
-            if (inputZenAuto) inputZenAuto.checked = state.zenAutoGravity;
 
-            document.getElementById('val-das').textContent = `${handling.das} ms (${(handling.das / 16.67).toFixed(1)}F)`;
-            document.getElementById('val-arr').textContent = handling.arr === 0 ? '0 ms (즉시)' : `${handling.arr} ms (${(handling.arr / 16.67).toFixed(1)}F)`;
-            document.getElementById('val-sdf').textContent = handling.sdf >= 41 ? '∞ (즉시 낙하)' : `${handling.sdf}x`;
+            document.getElementById('val-das').textContent = `${handling.das} ms (${(handling.das / 16.667).toFixed(1)}F)`;
+            document.getElementById('val-arr').textContent = handling.arr === 0 ? '0 ms (즉시)' : `${handling.arr} ms (${(handling.arr / 16.667).toFixed(1)}F)`;
+            document.getElementById('val-sdf').textContent = handling.sdf >= 41 ? '∞ (즉시 바닥)' : `${handling.sdf}x`;
+        }
+
+        function syncZenControlsUI() {
+            const lvEl = document.getElementById('zen-lv-val');
+            const autoBtn = document.getElementById('zen-auto-btn');
+            if (lvEl) lvEl.textContent = state.zenLevel;
+            if (autoBtn) {
+                autoBtn.textContent = state.zenAutoGravity ? '가속 ON' : '가속 OFF';
+                autoBtn.className = state.zenAutoGravity
+                    ? 'px-1.5 py-0.5 rounded bg-amber-500/30 border border-amber-400/50 text-[10px] font-bold text-amber-300 transition-colors'
+                    : 'px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-300 transition-colors';
+            }
         }
 
         function openSettingsModal() {
             if (state.status === 'PLAYING' || state.status === 'COUNTDOWN') {
                 pauseGame();
             }
+            testInput.x = 4;
+            testInput.dir = 0;
+            renderHandlingTestTrack();
             syncHandlingUI();
             settingsModal.classList.remove('hidden');
         }
 
         function closeSettingsModal() {
             localStorage.setItem('tetrio_solo_handling', JSON.stringify(handling));
+            testInput.dir = 0;
             settingsModal.classList.add('hidden');
         }
 
-        document.getElementById('btn-settings').addEventListener('click', (e) => {
-            e.currentTarget.blur();
-            openSettingsModal();
+        inputDas.addEventListener('input', (e) => {
+            handling.das = parseInt(e.target.value, 10);
+            localStorage.setItem('tetrio_solo_handling', JSON.stringify(handling));
+            syncHandlingUI();
         });
+        inputArr.addEventListener('input', (e) => {
+            handling.arr = parseInt(e.target.value, 10);
+            localStorage.setItem('tetrio_solo_handling', JSON.stringify(handling));
+            syncHandlingUI();
+        });
+        inputSdf.addEventListener('input', (e) => {
+            handling.sdf = parseInt(e.target.value, 10);
+            localStorage.setItem('tetrio_solo_handling', JSON.stringify(handling));
+            syncHandlingUI();
+        });
+
+        document.getElementById('btn-settings').addEventListener('click', openSettingsModal);
+        document.getElementById('btn-pause-settings').addEventListener('click', openSettingsModal);
         document.getElementById('btn-close-settings').addEventListener('click', closeSettingsModal);
         document.getElementById('btn-save-settings').addEventListener('click', closeSettingsModal);
 
-        inputDas.addEventListener('input', () => { handling.das = parseInt(inputDas.value, 10); syncHandlingUI(); });
-        inputArr.addEventListener('input', () => { handling.arr = parseInt(inputArr.value, 10); syncHandlingUI(); });
-        inputSdf.addEventListener('input', () => { handling.sdf = parseInt(inputSdf.value, 10); syncHandlingUI(); });
-        inputZenAuto.addEventListener('change', () => { setZenAutoGravity(inputZenAuto.checked); });
+        // Pause & Menu controls
+        document.getElementById('btn-pause').addEventListener('click', () => {
+            if (state.status === 'PAUSED') resumeGame();
+            else pauseGame();
+        });
+        document.getElementById('btn-resume').addEventListener('click', resumeGame);
+        document.getElementById('btn-pause-restart').addEventListener('click', () => resetGame());
+        document.getElementById('btn-pause-menu').addEventListener('click', openMainMenu);
 
-        document.querySelectorAll('.preset-btn').forEach(btn => {
+        // Mode Tabs & Main Menu Selection
+        document.querySelectorAll('.mode-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                const p = btn.dataset.preset;
-                if (p === 'default') handling = { das: 133, arr: 10, sdf: 20 };
-                if (p === 'fast') handling = { das: 100, arr: 3, sdf: 41 };
-                if (p === 'pro') handling = { das: 75, arr: 0, sdf: 41 };
-                syncHandlingUI();
+                resetGame(btn.dataset.mode);
             });
+        });
+        document.querySelectorAll('.menu-mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                resetGame(btn.dataset.selectMode);
+            });
+        });
+
+        // ZEN Level & Auto-Gravity Controls
+        document.getElementById('zen-lv-down').addEventListener('click', () => {
+            state.zenLevel = Math.max(1, state.zenLevel - 1);
+            state.zenBaseLevel = state.zenLevel;
+            state.level = state.zenLevel;
+            syncZenControlsUI();
+        });
+        document.getElementById('zen-lv-up').addEventListener('click', () => {
+            state.zenLevel = Math.min(20, state.zenLevel + 1);
+            state.zenBaseLevel = state.zenLevel;
+            state.level = state.zenLevel;
+            syncZenControlsUI();
+        });
+        document.getElementById('zen-auto-btn').addEventListener('click', () => {
+            state.zenAutoGravity = !state.zenAutoGravity;
+            localStorage.setItem('tetrio_solo_zen_auto', state.zenAutoGravity);
+            if (state.zenAutoGravity) {
+                state.zenBaseLevel = state.zenLevel;
+            }
+            syncZenControlsUI();
+        });
+
+        // Restart, Sound & Auto-Pause on Tab Switch
+        document.getElementById('btn-restart').addEventListener('click', () => resetGame());
+        document.getElementById('btn-play-again').addEventListener('click', () => resetGame());
+
+        function syncMuteIcon() {
+            document.getElementById('icon-sound-on').classList.toggle('hidden', sfx.muted);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', !sfx.muted);
+        }
+        syncMuteIcon();
+        document.getElementById('btn-sound').addEventListener('click', () => {
+            sfx.toggleMute();
+            syncMuteIcon();
+        });
+
+        window.addEventListener('blur', () => {
+            if (state.status === 'PLAYING' || state.status === 'COUNTDOWN') {
+                pauseGame();
+            }
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && (state.status === 'PLAYING' || state.status === 'COUNTDOWN')) {
+                pauseGame();
+            }
         });
 
         // --- 13. MAIN ANIMATION LOOP ---
@@ -2006,6 +2057,7 @@
             const dt = Math.min(0.05, (now - lastFrameTime) / 1000); // Cap dt at 50ms
             lastFrameTime = now;
 
+            updateHandlingTest(dt);
             updateSimulation(dt);
             renderBoard();
             renderSideCanvases();
