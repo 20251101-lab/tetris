@@ -396,7 +396,7 @@
             <!-- Settings Tabs -->
             <div class="px-5 pt-3 bg-[#181824] border-b border-white/10 flex gap-2 shrink-0">
                 <button id="tab-handling" class="px-3.5 py-2 text-xs font-extrabold border-b-2 border-violet-500 text-white transition-colors">
-                    이동 감도 (DAS/ARR/SDF)
+                    기본 설정 (볼륨 & 감도)
                 </button>
                 <button id="tab-keybinds" class="px-3.5 py-2 text-xs font-extrabold border-b-2 border-transparent text-slate-400 hover:text-white transition-colors">
                     키 설정 (KEYBINDS)
@@ -405,6 +405,15 @@
 
             <!-- Panel 1: Handling -->
             <div id="panel-handling" class="p-5 space-y-5 overflow-y-auto">
+                <!-- Volume Slider -->
+                <div class="pb-4 border-b border-white/10">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="text-xs font-extrabold text-slate-200">효과음 볼륨 (VOLUME)</label>
+                        <span id="val-volume" class="text-xs font-mono-num font-bold text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded">50%</span>
+                    </div>
+                    <input type="range" id="input-volume" min="0" max="100" step="1" value="50" class="w-full">
+                </div>
+
                 <div>
                     <div class="flex justify-between items-center mb-1.5">
                         <label class="text-xs font-extrabold text-slate-200">양옆 첫 반응 지연 (DAS)</label>
@@ -709,6 +718,12 @@
             constructor() {
                 this.enabled = true;
                 this.ctx = null;
+                this.bgmPlaying = false;
+                this.noteIdx = 0; // 안전을 위해 속성 유지
+
+                // 볼륨 초기값 0.5 (50%)
+                const savedVol = localStorage.getItem('tetrio_solo_volume_v1');
+                this.globalVolume = savedVol !== null ? parseFloat(savedVol) : 0.5;
             }
             init() {
                 if (!this.ctx) {
@@ -719,8 +734,9 @@
                     this.ctx.resume();
                 }
             }
-            playTone(freq, type, duration, vol = 0.12, slideTo = null) {
-                if (!this.enabled) return;
+            
+            playTone(freq, type, duration, vol = 0.2, slideTo = null) {
+                if (!this.enabled || this.globalVolume <= 0) return;
                 this.init();
                 if (!this.ctx) return;
 
@@ -733,7 +749,8 @@
                     osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
                 }
 
-                gain.gain.setValueAtTime(vol, now);
+                const finalVol = vol * this.globalVolume;
+                gain.gain.setValueAtTime(finalVol, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
                 osc.connect(gain);
@@ -741,32 +758,109 @@
                 osc.start(now);
                 osc.stop(now + duration);
             }
-            move()     { this.playTone(220, 'triangle', 0.035, 0.06); }
-            rotate()   { this.playTone(340, 'sine', 0.055, 0.08, 460); }
-            softDrop() { this.playTone(150, 'sine', 0.025, 0.04); }
-            hardDrop() { this.playTone(130, 'triangle', 0.09, 0.16, 48); }
-            hold()     { this.playTone(290, 'sine', 0.07, 0.08, 210); }
-            lock()     { this.playTone(110, 'sine', 0.06, 0.09); }
+
+            // 하드 드롭 등의 타격감을 위한 백색 잡음(White Noise) 생성기
+            playNoise(duration, vol = 0.2) {
+                if (!this.enabled || this.globalVolume <= 0) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const bufferSize = this.ctx.sampleRate * duration;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                // 노이즈를 날카롭게 다듬는 하이패스 필터
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'highpass';
+                filter.frequency.value = 1200;
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(vol * this.globalVolume, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                noise.start(now);
+            }
+            
+            setVolume(val) {
+                this.globalVolume = val;
+                localStorage.setItem('tetrio_solo_volume_v1', val);
+            }
+
+            // Tetr.io 스타일의 깔끔하고 현대적인 효과음 세트
+            move()     { this.playTone(600, 'sine', 0.02, 0.1, 300); } // 짧고 가벼운 틱
+            rotate()   { this.playTone(900, 'sine', 0.02, 0.12, 500); } // 이동보다 살짝 높은 틱
+            softDrop() { this.playTone(300, 'sine', 0.015, 0.05); } // 부드럽고 조용한 다다닥
+            
+            hardDrop() { 
+                // 묵직한 베이스 킥(저음) + 날카로운 스맥(노이즈) 조합으로 테트리오 특유의 타격감 재현
+                this.playTone(150, 'sine', 0.1, 0.35, 30); 
+                this.playNoise(0.08, 0.25);
+            }
+            
+            hold()     { this.playTone(500, 'sine', 0.08, 0.15, 800); } // 휙 올라가는 소리
+            lock()     { this.playTone(200, 'triangle', 0.06, 0.15, 80); } // 묵직하게 고정되는 툭! 소리
+
             clear(lines, isTSpin, combo) {
-                const base = isTSpin ? 520 : 380;
-                const pitchBoost = Math.min(combo * 35, 350);
-                this.playTone(base + pitchBoost, 'triangle', 0.18, 0.15, base + pitchBoost + lines * 90);
+                // 콤보가 쌓일수록 펜타토닉 스케일을 따라 음정이 영롱하게 올라감
+                const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98, 1760.00];
+                const cIdx = Math.max(0, Math.min(combo, scale.length - 1));
+                const baseFreq = scale[cIdx];
+
                 if (lines >= 4 || isTSpin) {
-                    setTimeout(() => this.playTone(780 + pitchBoost, 'sine', 0.25, 0.14, 1040 + pitchBoost), 65);
+                    // 테트리스 / T-스핀: 화려한 메이저 화음(Chord)과 임팩트 노이즈
+                    this.playTone(baseFreq, 'sine', 0.4, 0.4);
+                    this.playTone(baseFreq * 1.25, 'sine', 0.4, 0.3); // 3도음
+                    this.playTone(baseFreq * 1.5, 'sine', 0.4, 0.3);  // 5도음
+                    this.playTone(baseFreq * 2, 'sine', 0.4, 0.2);    // 옥타브
+                    this.playNoise(0.15, 0.15); // 약간의 폭발음 이펙트
+                } else {
+                    // 일반 줄 삭제: 맑고 영롱한 신스 벨(Synth Bell) 소리
+                    this.playTone(baseFreq, 'sine', 0.3, 0.3);
+                    this.playTone(baseFreq * 2, 'sine', 0.2, 0.15); // 맑은 배음 추가
                 }
             }
+            
             countdown(go = false) {
-                this.playTone(go ? 880 : 440, 'sine', go ? 0.22 : 0.1, 0.12);
+                if (go) {
+                    this.playTone(880, 'sine', 0.4, 0.3);
+                    this.playTone(1760, 'sine', 0.2, 0.2); // 맑고 높은 삐-익!
+                } else {
+                    this.playTone(440, 'sine', 0.15, 0.2); // 짧은 삑!
+                }
             }
+            
             win() {
+                // 클리어 시 부드럽고 세련된 승리 아르페지오
                 [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-                    setTimeout(() => this.playTone(f, 'triangle', 0.25, 0.14), i * 80);
+                    setTimeout(() => {
+                        this.playTone(f, 'sine', 0.4, 0.3);
+                        this.playTone(f * 2, 'sine', 0.3, 0.1);
+                    }, i * 80);
                 });
             }
+            
             gameover() {
-                [320, 260, 200, 140].forEach((f, i) => {
-                    setTimeout(() => this.playTone(f, 'sawtooth', 0.22, 0.1), i * 110);
-                });
+                // 부드럽게 에너지가 꺼지며 추락하는 소리
+                this.playTone(300, 'sine', 0.6, 0.3, 40);
+                setTimeout(() => this.playTone(250, 'triangle', 0.5, 0.3, 30), 100);
+            }
+            
+            startBGM() {
+                // 배경음악(BGM) 비활성화 유지
+            }
+            stopBGM() {
+                // 배경음악(BGM) 비활성화 유지
             }
         }
 
@@ -960,6 +1054,7 @@
         }
 
         function handleTopOut() {
+            sfx.stopBGM();
             if (state.mode === 'ZEN') {
                 state.board = createEmptyBoard();
                 showCallout('BOARD RESET', 'text-emerald-300');
@@ -1331,6 +1426,8 @@
 
         // Game Flow Controls
         function startNewGame(mode = state.mode) {
+            sfx.stopBGM();
+            sfx.noteIdx = 0;
             state.mode = mode;
             state.board = createEmptyBoard();
             state.bag = [];
@@ -1379,6 +1476,7 @@
             if (mode === 'ZEN') {
                 state.status = 'PLAYING';
                 document.getElementById('countdown-overlay').classList.add('hidden');
+                sfx.startBGM();
                 spawnPiece();
             } else {
                 state.status = 'COUNTDOWN';
@@ -1394,6 +1492,7 @@
 
         function pauseGame() {
             if (state.status !== 'PLAYING' && state.status !== 'COUNTDOWN') return;
+            sfx.stopBGM();
             state.pausedFrom = state.status;
             state.status = 'PAUSED';
             state.input.left = false;
@@ -1408,6 +1507,7 @@
             document.getElementById('pause-overlay').classList.add('hidden');
             if (state.mode === 'ZEN') {
                 state.status = 'PLAYING';
+                sfx.startBGM();
                 return;
             }
             state.status = 'COUNTDOWN';
@@ -1420,6 +1520,7 @@
         }
 
         function returnToMenu() {
+            sfx.stopBGM();
             state.status = 'MENU';
             state.active = null;
             document.getElementById('pause-overlay').classList.add('hidden');
@@ -1431,6 +1532,7 @@
         }
 
         function showResultScreen(completed) {
+            sfx.stopBGM();
             const overlay = document.getElementById('result-overlay');
             const badge = document.getElementById('result-badge');
             const title = document.getElementById('result-title');
@@ -1544,6 +1646,7 @@
                     document.getElementById('countdown-overlay').classList.add('hidden');
                     state.status = 'PLAYING';
                     sfx.countdown(true);
+                    sfx.startBGM();
                     if (!state.active) spawnPiece();
                 } else if (curSec !== prevSec && curSec >= 1) {
                     document.getElementById('countdown-text').textContent = String(curSec);
@@ -1560,6 +1663,7 @@
             if (state.mode === 'BLITZ' && state.elapsedMs >= 120000) {
                 state.elapsedMs = 120000;
                 state.status = 'FINISHED';
+                sfx.stopBGM();
                 sfx.win();
                 showResultScreen(true);
                 updateHUD();
@@ -2055,11 +2159,18 @@
             const dasIn = document.getElementById('input-das');
             const arrIn = document.getElementById('input-arr');
             const sdfIn = document.getElementById('input-sdf');
+            const volIn = document.getElementById('input-volume');
             if (!dasIn) return;
 
             dasIn.value = state.handling.das;
             arrIn.value = state.handling.arr;
             sdfIn.value = state.handling.sdf;
+            
+            if (volIn) {
+                const pct = Math.round(sfx.globalVolume * 100);
+                volIn.value = pct;
+                document.getElementById('val-volume').textContent = `${pct}%`;
+            }
 
             document.getElementById('val-das').textContent = `${state.handling.das} ms (${(state.handling.das / 16.67).toFixed(1)}F)`;
             document.getElementById('val-arr').textContent = state.handling.arr === 0
@@ -2286,6 +2397,12 @@
             sfx.enabled = !sfx.enabled;
             document.getElementById('icon-sound-on').classList.toggle('hidden', !sfx.enabled);
             document.getElementById('icon-sound-off').classList.toggle('hidden', sfx.enabled);
+            
+            if (sfx.enabled && state.status === 'PLAYING') {
+                sfx.startBGM();
+            } else {
+                sfx.stopBGM();
+            }
         });
 
         // ZEN Controls
@@ -2340,6 +2457,16 @@
             renderKeybindList();
         });
 
+        document.getElementById('input-volume').addEventListener('input', (e) => {
+            const vol = parseInt(e.target.value, 10);
+            sfx.setVolume(vol / 100);
+            document.getElementById('val-volume').textContent = `${vol}%`;
+        });
+        
+        document.getElementById('input-volume').addEventListener('change', () => {
+            sfx.move(); // 볼륨 조절 완료 시 테스트 효과음 재생
+        });
+
         document.getElementById('input-das').addEventListener('input', (e) => {
             state.handling.das = parseInt(e.target.value, 10);
             syncHandlingSliders();
@@ -2361,6 +2488,7 @@
             Object.keys(DEFAULT_KEYBINDS).forEach((k) => {
                 state.keybinds[k] = DEFAULT_KEYBINDS[k].slice();
             });
+            sfx.setVolume(0.5); // 볼륨 50% 초기화
             saveHandling();
             saveKeybinds();
             syncHandlingSliders();
